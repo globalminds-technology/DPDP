@@ -1,0 +1,177 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import {
+  Shield,
+  Building,
+  Plus,
+  RefreshCw,
+  Users,
+  Database,
+  Radio,
+  CheckCircle2,
+} from 'lucide-react';
+
+export default function PlatformAdminPage() {
+  const [organizations, setOrganizations] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [orgName, setOrgName] = useState('');
+  const [orgSlug, setOrgSlug] = useState('');
+
+  const fetchOrgs = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/v1/organizations');
+      const data = await res.json();
+      setOrganizations(data.organizations || []);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchOrgs();
+  }, []);
+
+  const handleCreateOrg = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/v1/organizations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: orgName, slug: orgSlug }),
+    });
+
+    if (res.ok) {
+      setShowModal(false);
+      setOrgName('');
+      setOrgSlug('');
+      await fetchOrgs();
+    } else {
+      const err = await res.json();
+      alert(err.error || 'Failed to create organization');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="space-y-1">
+          <div className="text-xs font-semibold text-amber-600 uppercase tracking-wider">
+            SaaS Platform Admin Portal (Section 6.2)
+          </div>
+          <h1 className="text-2xl font-extrabold text-slate-900">
+            Multi-Tenant Organization Workspaces
+          </h1>
+          <p className="text-xs text-slate-500">
+            Provision and manage customer organizations with strict tenant isolation.
+          </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <button
+            onClick={() => setShowModal(true)}
+            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow transition"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Provision Organization</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Organizations List */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {organizations.map((org) => (
+          <div
+            key={org.id}
+            className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <span className="font-bold text-sm text-slate-900">{org.name}</span>
+                <div className="text-[11px] font-mono text-slate-400">slug: {org.slug}</div>
+              </div>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                {org.status}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-xs pt-1">
+              <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 text-center">
+                <div className="text-[10px] text-slate-400">MEMBERS</div>
+                <div className="font-bold text-slate-800">{org._count?.memberships || 1}</div>
+              </div>
+              <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 text-center">
+                <div className="text-[10px] text-slate-400">DATA SOURCES</div>
+                <div className="font-bold text-slate-800">{org._count?.dataSources || 0}</div>
+              </div>
+              <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 text-center">
+                <div className="text-[10px] text-slate-400">REQUESTS</div>
+                <div className="font-bold text-slate-800">{org._count?.requests || 0}</div>
+              </div>
+            </div>
+
+            <div className="text-[11px] text-slate-400 pt-2 border-t border-slate-100 flex items-center justify-between">
+              <span>Tenant ID: <code className="font-mono">{org.id.slice(0, 10)}...</code></span>
+              <span>Enrolled: {new Date(org.createdAt).toLocaleDateString()}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="font-bold text-slate-900 text-base">Provision New Tenant Organization</h3>
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+
+            <form onSubmit={handleCreateOrg} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Organization Legal Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={orgName}
+                  onChange={(e) => setOrgName(e.target.value)}
+                  placeholder="e.g. Bharat Healthcare Pvt Ltd"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium text-slate-700 mb-1">Tenant Slug Identifier *</label>
+                <input
+                  type="text"
+                  required
+                  value={orgSlug}
+                  onChange={(e) => setOrgSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
+                  placeholder="e.g. bharat-health"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold"
+                >
+                  Provision Tenant
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

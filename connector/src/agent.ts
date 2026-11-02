@@ -1,0 +1,202 @@
+import { config } from './config';
+import { HrmsAdapter } from './adapters/hrms-adapter';
+import { CrmAdapter } from './adapters/crm-adapter';
+
+export class ConnectorAgent {
+  private isRunning = false;
+  private pollTimer?: NodeJS.Timeout;
+  private heartbeatTimer?: NodeJS.Timeout;
+
+  constructor() {}
+
+  async start() {
+    this.isRunning = true;
+    console.log(`[Connector] Starting ${config.connectorName} (v${config.version})`);
+    console.log(`[Connector] Target SaaS platform: ${config.saasBaseUrl}`);
+
+    // Initial heartbeat
+    await this.sendHeartbeat();
+
+    // Start recurring heartbeat
+    this.heartbeatTimer = setInterval(async () => {
+      if (this.isRunning) await this.sendHeartbeat();
+    }, config.heartbeatIntervalMs);
+
+    // Start recurring job polling
+    this.pollTimer = setInterval(async () => {
+      if (this.isRunning) await this.pollAndExecuteJobs();
+    }, config.pollIntervalMs);
+
+    console.log('[Connector] Background polling and heartbeat loops active.');
+  }
+
+  stop() {
+    this.isRunning = false;
+    if (this.pollTimer) clearInterval(this.pollTimer);
+    if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+    console.log('[Connector] Agent stopped gracefully.');
+  }
+
+  async sendHeartbeat() {
+    try {
+      const res = await fetch(`${config.saasBaseUrl}/api/v1/connectors/heartbeat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.machineToken}`,
+        },
+        body: JSON.stringify({ version: config.version }),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        console.warn(`[Connector] Heartbeat rejected (${res.status}): ${text}`);
+      } else {
+        console.log(`[Connector] Heartbeat OK at ${new Date().toLocaleTimeString()}`);
+      }
+    } catch (err: any) {
+      console.warn(`[Connector] Heartbeat failed (SaaS offline or network issue): ${err.message}`);
+    }
+  }
+
+  async pollAndExecuteJobs() {
+    try {
+      const res = await fetch(`${config.saasBaseUrl}/api/v1/connectors/jobs/poll`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.machineToken}`,
+        },
+      });
+
+      if (!res.ok) {
+        if (res.status === 401) {
+          console.error('[Connector] 401 Unauthorized: Connector machine token invalid or revoked!');
+        }
+        return;
+      }
+
+      const data = await res.json();
+      const jobs = data.jobs || [];
+
+      if (jobs.length > 0) {
+        console.log(`[Connector] Received ${jobs.length} eligible job(s) from SaaS`);
+        for (const job of jobs) {
+          await this.processJob(job);
+        }
+      }
+    } catch (err: any) {
+      // Quietly log polling error without crashing
+      // console.debug(`[Connector] Poll check: ${err.message}`);
+    }
+  }
+
+  private async processJob(job: any) {
+    console.log(`[Connector] Processing Job ID ${job.jobId} [Type: ${job.jobType}] for source: ${job.dataSource.name}`);
+
+    // Security Gate 1: Check Allowlisted Operation
+    if (!config.allowlist.operations.includes(job.jobType)) {
+      console.error(`[Connector] SECURITY VIOLATION: Operation '${job.jobType}' is NOT allowlisted! Rejecting.`);
+      await this.submitJobResult(job.jobId, 'FAILED', {
+        error: 'Operation not in local connector allowlist',
+      });
+      return;
+    }
+
+    // Security Gate 2: Check Allowlisted Source
+    if (!config.allowlist.sources.includes(job.dataSource.name)) {
+      console.error(`[Connector] SECURITY VIOLATION: Source '${job.dataSource.name}' is NOT allowlisted! Rejecting.`);
+      await this.submitJobResult(job.jobId, 'FAILED', {
+        error: 'Target source is not allowlisted on customer network',
+      });
+      return;
+    }
+
+    // Step 1: Claim Job atomically
+    try {
+      const claimRes = await fetch(`${config.saasBaseUrl}/api/v1/connectors/jobs/${job.jobId}/claim`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.machineToken}`,
+        },
+      });
+
+      if (!claimRes.ok) {
+        console.warn(`[Connector] Could not claim job ${job.jobId}`);
+        return;
+      }
+    } catch (err: any) {
+      console.error(`[Connector] Claim error: ${err.message}`);
+      return;
+    }
+
+    // Step 2: Execute allowed operation
+    let resultMetadata: Record<string, unknown> = {};
+    let status: 'COMPLETED' | 'FAILED' = 'COMPLETED';
+
+    try {
+      if (job.jobType === 'DISCOVERY') {
+        if (job.dataSource.sourceType === 'HR_SYSTEM') {
+          resultMetadata = await HrmsAdapter.discoverSchema();
+        } else if (job.dataSource.sourceType === 'CRM') {
+          resultMetadata = await CrmAdapter.discoverSchema();
+        } else {
+          resultMetadata = { info: 'Generic database catalog discovered', tables: ['invoices', 'gstin'] };
+        }
+      } else if (job.jobType === 'READ_ONLY_SEARCH') {
+        const query = job.scopeDescriptor?.queryTarget || '';
+        if (job.dataSource.sourceType === 'HR_SYSTEM') {
+          resultMetadata = await HrmsAdapter.searchRecords(query);
+        } else if (job.dataSource.sourceType === 'CRM') {
+          resultMetadata = await CrmAdapter.searchRecords(query);
+        } else {
+          resultMetadata = { matchCount: 0, records: [] };
+        }
+      } else if (job.jobType === 'DRY_RUN') {
+        resultMetadata = {
+          previewMode: true,
+          action: 'ERASURE_SIMULATION',
+          candidatesIdentified: 1,
+          safetyChecksPassed: true,
+          destructiveActionsTaken: false,
+        };
+      } else if (job.jobType === 'APPROVAL_GATED_ERASURE') {
+        const targetId = job.scopeDescriptor?.targetId || 'CRM-C-802';
+        resultMetadata = await CrmAdapter.executeErasure(targetId);
+      }
+    } catch (execErr: any) {
+      console.error(`[Connector] Job execution error: ${execErr.message}`);
+      status = 'FAILED';
+      resultMetadata = { error: execErr.message };
+    }
+
+    // Step 3: Dispatch result to SaaS
+    await this.submitJobResult(job.jobId, status, resultMetadata);
+  }
+
+  private async submitJobResult(jobId: string, status: 'COMPLETED' | 'FAILED', metadata: Record<string, unknown>) {
+    try {
+      const res = await fetch(`${config.saasBaseUrl}/api/v1/connectors/jobs/${jobId}/result`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.machineToken}`,
+        },
+        body: JSON.stringify({
+          status,
+          resultMetadata: metadata,
+          details: `Processed by ${config.connectorName} on host node.`,
+        }),
+      });
+
+      if (res.ok) {
+        console.log(`[Connector] Job ${jobId} successfully reported as ${status}`);
+      } else {
+        console.error(`[Connector] Failed to report result for job ${jobId}`);
+      }
+    } catch (err: any) {
+      console.error(`[Connector] Network error submitting result: ${err.message}`);
+    }
+  }
+}

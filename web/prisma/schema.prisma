@@ -1,0 +1,400 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  status      String   @default("ACTIVE") // ACTIVE, SUSPENDED
+  settings    String   @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberships       OrganizationMembership[]
+  dataSources       DataSource[]
+  processingPurposes ProcessingPurpose[]
+  inventoryItems    DataInventoryItem[]
+  connectorInstances ConnectorInstance[]
+  connectorJobs     ConnectorJob[]
+  requests          DataPrincipalRequest[]
+  retentionPolicies RetentionPolicy[]
+  retentionExceptions RetentionException[]
+  deletionVerifications DeletionVerification[]
+  privacyNotices    PrivacyNotice[]
+  consentEvents     ConsentEvent[]
+  incidents         Incident[]
+  auditEvents       AuditEvent[]
+  requestApprovals  RequestApproval[]
+}
+
+model UserIdentity {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  displayName  String
+  passwordHash String
+  status       String   @default("ACTIVE") // ACTIVE, SUSPENDED
+  createdAt    DateTime @default(now())
+  lastLoginAt  DateTime?
+
+  memberships  OrganizationMembership[]
+}
+
+model OrganizationMembership {
+  id             String       @id @default(cuid())
+  organizationId String
+  userIdentityId String
+  role           String       // PLATFORM_ADMIN, ORG_ADMIN, PRIVACY_OFFICER, REQUEST_HANDLER, DATA_PRINCIPAL, AUDITOR, DPO, INCIDENT_RESPONDER
+  status         String       @default("ACTIVE")
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           UserIdentity @relation(fields: [userIdentityId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userIdentityId])
+}
+
+model DataSource {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  sourceType     String       // DATABASE, HR_SYSTEM, CRM, FILE_STORAGE
+  owner          String
+  status         String       @default("ACTIVE") // ACTIVE, INACTIVE, ERROR
+  config         String       @default("{}") // safe config, connection metadata (no plaintext passwords)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inventoryItems DataInventoryItem[]
+  connectorJobs  ConnectorJob[]
+}
+
+model ProcessingPurpose {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  description    String
+  lawfulBasis    String       // CONSENT, LEGITIMATE_USE, STATUTORY_DUTY, EMPLOYMENT
+  owner          String
+  status         String       @default("ACTIVE")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inventoryItems DataInventoryItem[]
+  consentEvents  ConsentEvent[]
+}
+
+model DataInventoryItem {
+  id                String            @id @default(cuid())
+  organizationId    String
+  dataSourceId      String
+  purposeId         String?
+  name              String
+  dataCategory      String            // IDENTIFIERS, FINANCIAL, HEALTH, BIOMETRIC, EMPLOYMENT, CONTACT
+  storageLocation   String
+  retentionPeriod   String            // e.g. "7 years", "1 year"
+  status            String            @default("ACTIVE")
+  reviewDate        DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  dataSource        DataSource        @relation(fields: [dataSourceId], references: [id], onDelete: Cascade)
+  processingPurpose ProcessingPurpose? @relation(fields: [purposeId], references: [id], onDelete: SetNull)
+}
+
+model ConnectorInstance {
+  id               String       @id @default(cuid())
+  organizationId   String
+  name             String
+  machineTokenHash String       @unique
+  version          String       @default("1.0.0")
+  status           String       @default("ENROLLED") // ENROLLED, ACTIVE, OFFLINE, REVOKED
+  capabilities     String       @default("[]") // JSON string of allowlisted capabilities
+  lastSeenAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime     @default(now())
+
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  jobs             ConnectorJob[]
+}
+
+model ConnectorJob {
+  id                  String             @id @default(cuid())
+  organizationId      String
+  connectorInstanceId String
+  dataSourceId        String
+  jobType             String             // DISCOVERY, READ_ONLY_SEARCH, APPROVAL_GATED_ERASURE, DRY_RUN
+  status              String             @default("PENDING") // PENDING, CLAIMED, RUNNING, COMPLETED, FAILED, CANCELLED
+  scopeDescriptor     String             // JSON string describing query / target criteria
+  requestedBy         String
+  approvalId          String?
+  idempotencyKey      String             @unique
+  resultMetadata      String?            // JSON string of safe result summary
+  startedAt           DateTime?
+  completedAt         DateTime?
+  createdAt           DateTime           @default(now())
+
+  organization        Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connectorInstance   ConnectorInstance  @relation(fields: [connectorInstanceId], references: [id], onDelete: Cascade)
+  dataSource          DataSource         @relation(fields: [dataSourceId], references: [id], onDelete: Cascade)
+  events              ConnectorJobEvent[]
+  deletionVerifications DeletionVerification[]
+}
+
+model ConnectorJobEvent {
+  id            String       @id @default(cuid())
+  jobId         String
+  eventType     String       // CLAIMED, STARTED, PROGRESS, RESULT_SUBMITTED, FAILED
+  details       String
+  correlationId String?
+  occurredAt    DateTime     @default(now())
+
+  job           ConnectorJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model DataPrincipalRequest {
+  id                         String                 @id @default(cuid())
+  organizationId             String
+  referenceNumber            String                 @unique // e.g. DPR-2026-0012
+  requesterName              String
+  requesterEmail             String
+  requesterPhone             String?
+  identityVerificationStatus String                 @default("UNVERIFIED") // UNVERIFIED, PENDING_REVIEW, VERIFIED, REJECTED
+  requestType                String                 // ACCESS, CORRECTION, ERASURE, NOMINATION, GRIEVANCE
+  status                     String                 @default("INTAKE") // INTAKE, IN_REVIEW, TASKS_PENDING, PENDING_APPROVAL, EXECUTING, VERIFYING, COMPLETED, REJECTED
+  priority                   String                 @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  assignedTo                 String?
+  dueAt                      DateTime?
+  closedAt                   DateTime?
+  resolutionNotes            String?
+  createdAt                  DateTime               @default(now())
+  updatedAt                  DateTime               @updatedAt
+
+  organization               Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tasks                      RequestTask[]
+  approvals                  RequestApproval[]
+  communications             RequestCommunication[]
+  statusEvents               RequestStatusEvent[]
+}
+
+model RequestTask {
+  id          String               @id @default(cuid())
+  requestId   String
+  title       String
+  description String?
+  assignedTo  String?
+  status      String               @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED
+  dueAt       DateTime?
+  completedAt DateTime?
+  createdAt   DateTime             @default(now())
+
+  request     DataPrincipalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model RequestApproval {
+  id             String               @id @default(cuid())
+  organizationId String
+  requestId      String?
+  targetType     String               // DATA_PRINCIPAL_REQUEST, RETENTION_DELETION
+  targetId       String
+  requestedBy    String
+  decidedBy      String?
+  decision       String               @default("PENDING") // PENDING, APPROVED, REJECTED
+  reason         String?
+  decidedAt      DateTime?
+  createdAt      DateTime             @default(now())
+
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  request        DataPrincipalRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model RequestCommunication {
+  id        String               @id @default(cuid())
+  requestId String
+  channel   String               // EMAIL, PORTAL, SMS
+  direction String               // INBOUND, OUTBOUND
+  sender    String
+  subject   String
+  message   String
+  sentAt    DateTime             @default(now())
+
+  request   DataPrincipalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model RequestStatusEvent {
+  id         String               @id @default(cuid())
+  requestId  String
+  fromStatus String
+  toStatus   String
+  actorId    String
+  reason     String?
+  occurredAt DateTime             @default(now())
+
+  request    DataPrincipalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model RetentionPolicy {
+  id             String               @id @default(cuid())
+  organizationId String
+  name           String
+  scope          String               // System or category scope
+  retentionDays  Int
+  reviewInterval String               // MONTHLY, QUARTERLY, ANNUAL
+  owner          String
+  status         String               @default("ACTIVE")
+  createdAt      DateTime             @default(now())
+
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reviews        RetentionReview[]
+  exceptions     RetentionException[]
+}
+
+model RetentionReview {
+  id               String          @id @default(cuid())
+  policyId         String
+  status           String          @default("SCHEDULED") // SCHEDULED, IN_DRY_RUN, PENDING_APPROVAL, EXECUTING, COMPLETED
+  candidateCount   Int             @default(0)
+  candidateDetails String          @default("[]") // JSON string of safe record candidates
+  reviewedBy       String?
+  startedAt        DateTime        @default(now())
+  completedAt      DateTime?
+
+  policy           RetentionPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+}
+
+model RetentionException {
+  id              String          @id @default(cuid())
+  organizationId  String
+  policyId        String
+  reason          String
+  status          String          @default("ACTIVE") // ACTIVE, EXPIRED, REVOKED
+  legalHoldReason String?
+  approvedBy      String
+  expiresAt       DateTime?
+  createdAt       DateTime        @default(now())
+
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  policy          RetentionPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+}
+
+model DeletionVerification {
+  id                 String        @id @default(cuid())
+  organizationId     String
+  connectorJobId     String
+  verificationStatus String        // VERIFIED, PARTIAL_VERIFIED, FAILED
+  verificationMethod String        // HASH_MATCH, RECORD_ABSENCE_CHECK, SYSTEM_AUDIT
+  limitations        String?       // Any backup or replication limitations
+  verifiedBy         String
+  verifiedAt         DateTime      @default(now())
+  createdAt          DateTime      @default(now())
+
+  organization       Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  job                ConnectorJob  @relation(fields: [connectorJobId], references: [id], onDelete: Cascade)
+}
+
+model PrivacyNotice {
+  id             String              @id @default(cuid())
+  organizationId String
+  name           String
+  language       String              @default("en") // en, hi, ta, etc.
+  status         String              @default("DRAFT") // DRAFT, PUBLISHED, ARCHIVED
+  createdAt      DateTime            @default(now())
+
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  publications   NoticePublication[]
+}
+
+model NoticePublication {
+  id            String         @id @default(cuid())
+  noticeId      String
+  version       String         // e.g. "1.0", "1.1", "2.0"
+  title         String
+  content       String
+  contentHash   String
+  publishedAt   DateTime       @default(now())
+
+  notice        PrivacyNotice  @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  consentEvents ConsentEvent[]
+}
+
+model ConsentEvent {
+  id                  String             @id @default(cuid())
+  organizationId      String
+  subjectReference    String             // Pseudonymous subject reference or hashed identifier
+  purposeId           String
+  noticePublicationId String?
+  eventType           String             // GRANTED, WITHDRAWN, PREFERENCE_UPDATE
+  channel             String             // WEB_PORTAL, MOBILE_APP, PAPER_FORM
+  occurredAt          DateTime           @default(now())
+
+  organization        Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  purpose             ProcessingPurpose  @relation(fields: [purposeId], references: [id], onDelete: Cascade)
+  noticePublication   NoticePublication? @relation(fields: [noticePublicationId], references: [id], onDelete: SetNull)
+}
+
+model Incident {
+  id                String             @id @default(cuid())
+  organizationId    String
+  referenceNumber   String             @unique // e.g. INC-2026-0001
+  title             String
+  description       String
+  severity          String             // LOW, MEDIUM, HIGH, CRITICAL
+  status            String             @default("REPORTED") // REPORTED, TRIAGING, CONTAINED, REMEDIATED, CLOSED
+  discoveredAt      DateTime           @default(now())
+  ownerId           String?
+  closedAt          DateTime?
+  postIncidentNotes String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  events            IncidentEvent[]
+  evidence          IncidentEvidence[]
+}
+
+model IncidentEvent {
+  id          String   @id @default(cuid())
+  incidentId  String
+  actorId     String
+  eventType   String   // DETECTION, TRIAGE, CONTAINMENT, NOTIFICATION_ASSESSED, RESOLUTION
+  description String
+  occurredAt  DateTime @default(now())
+
+  incident    Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+}
+
+model IncidentEvidence {
+  id               String   @id @default(cuid())
+  incidentId       String
+  storageReference String
+  contentHash      String
+  classification   String   // INTERNAL, CONFIDENTIAL, REGULATORY
+  createdAt        DateTime @default(now())
+
+  incident         Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+}
+
+model AuditEvent {
+  id             String       @id @default(cuid())
+  organizationId String?
+  actorType      String       // USER, CONNECTOR, SYSTEM
+  actorId        String
+  actorEmail     String?
+  action         String       // e.g. AUTH.LOGIN, REQUEST.CREATE, CONNECTOR.JOB_EXECUTE, etc.
+  targetType     String
+  targetId       String
+  outcome        String       // SUCCESS, FAILURE, DENIED
+  correlationId  String?
+  metadata       String       @default("{}") // JSON string of safe metadata
+  occurredAt     DateTime     @default(now())
+
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}

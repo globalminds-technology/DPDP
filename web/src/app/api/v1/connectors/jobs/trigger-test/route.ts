@@ -1,0 +1,66 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { authorizeUser } from '@/server/authorization/rbac';
+import { prisma } from '@/server/db';
+import { randomUUID } from 'crypto';
+import { logAuditEvent } from '@/server/audit/audit-service';
+
+export async function POST(req: NextRequest) {
+  const { session, errorResponse } = await authorizeUser('CONNECTORS_MANAGE');
+  if (errorResponse) return errorResponse;
+
+  const { connectorId, dataSourceId, jobType, queryTarget } = await req.json();
+
+  const connector = await prisma.connectorInstance.findFirst({
+    where: { id: connectorId, organizationId: session.organizationId },
+  });
+  if (!connector) return NextResponse.json({ error: 'Connector not found' }, { status: 404 });
+
+  let dsId = dataSourceId;
+  if (!dsId) {
+    const defaultDs = await prisma.dataSource.findFirst({
+      where: { organizationId: session.organizationId },
+    });
+    if (!defaultDs) return NextResponse.json({ error: 'No data source found' }, { status: 400 });
+    dsId = defaultDs.id;
+  }
+
+  const job = await prisma.connectorJob.create({
+    data: {
+      organizationId: session.organizationId,
+      connectorInstanceId: connector.id,
+      dataSourceId: dsId,
+      jobType: jobType || 'READ_ONLY_SEARCH',
+      status: 'PENDING',
+      scopeDescriptor: JSON.stringify({
+        queryTarget: queryTarget || 'priya.sharma@example.com',
+        allowlistedTables: ['employees', 'contacts', 'consents'],
+        readOnly: true,
+      }),
+      requestedBy: session.email,
+      idempotencyKey: `test-${randomUUID().slice(0, 8)}`,
+    },
+  });
+
+  await prisma.connectorJobEvent.create({
+    data: {
+      jobId: job.id,
+      eventType: 'PENDING',
+      details: `Test job queued for connector '${connector.name}' by ${session.email}`,
+      occurredAt: new Date(),
+    },
+  });
+
+  await logAuditEvent({
+    organizationId: session.organizationId,
+    actorType: 'USER',
+    actorId: session.userId,
+    actorEmail: session.email,
+    action: 'CONNECTOR.TRIGGER_JOB',
+    targetType: 'CONNECTOR_JOB',
+    targetId: job.id,
+    outcome: 'SUCCESS',
+    metadata: { jobType: job.jobType, connectorId: connector.id },
+  });
+
+  return NextResponse.json({ success: true, job }, { status: 201 });
+}
