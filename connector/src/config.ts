@@ -29,3 +29,4 @@ export const config: ConnectorConfig = {
     maxQueryLimit: 50,
   },
 };
+

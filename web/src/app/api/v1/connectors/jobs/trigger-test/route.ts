@@ -10,23 +10,47 @@ export async function POST(req: NextRequest) {
 
   const { connectorId, dataSourceId, jobType, queryTarget } = await req.json();
 
-  const connector = await prisma.connectorInstance.findFirst({
-    where: { id: connectorId, organizationId: session.organizationId },
-  });
-  if (!connector) return NextResponse.json({ error: 'Connector not found' }, { status: 404 });
+  let connector = null;
+  const isPlatformAdmin = session.role === 'PLATFORM_ADMIN';
+
+  if (connectorId && connectorId !== 'conn-demo-01') {
+    connector = await prisma.connectorInstance.findFirst({
+      where: isPlatformAdmin
+        ? { id: connectorId }
+        : { id: connectorId, organizationId: session.organizationId },
+    });
+  }
+
+  if (!connector) {
+    connector =
+      (await prisma.connectorInstance.findFirst({
+        where: isPlatformAdmin
+          ? { status: 'ACTIVE' }
+          : { organizationId: session.organizationId, status: 'ACTIVE' },
+      })) ||
+      (await prisma.connectorInstance.findFirst({
+        where: isPlatformAdmin
+          ? {}
+          : { organizationId: session.organizationId },
+      }));
+  }
+
+  if (!connector) return NextResponse.json({ error: 'No enrolled connector found' }, { status: 404 });
+
+  const targetOrgId = connector.organizationId;
 
   let dsId = dataSourceId;
   if (!dsId) {
     const defaultDs = await prisma.dataSource.findFirst({
-      where: { organizationId: session.organizationId },
+      where: { organizationId: targetOrgId },
     });
-    if (!defaultDs) return NextResponse.json({ error: 'No data source found' }, { status: 400 });
+    if (!defaultDs) return NextResponse.json({ error: 'No data source found for connector organization' }, { status: 400 });
     dsId = defaultDs.id;
   }
 
   const job = await prisma.connectorJob.create({
     data: {
-      organizationId: session.organizationId,
+      organizationId: targetOrgId,
       connectorInstanceId: connector.id,
       dataSourceId: dsId,
       jobType: jobType || 'READ_ONLY_SEARCH',
@@ -51,7 +75,7 @@ export async function POST(req: NextRequest) {
   });
 
   await logAuditEvent({
-    organizationId: session.organizationId,
+    organizationId: targetOrgId,
     actorType: 'USER',
     actorId: session.userId,
     actorEmail: session.email,
@@ -64,3 +88,4 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ success: true, job }, { status: 201 });
 }
+

@@ -47,7 +47,7 @@ export async function setSessionCookie(payload: SessionPayload) {
   const cookieStore = cookies();
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: false, // allow http://localhost:3000
     sameSite: 'lax',
     path: '/',
     maxAge: 60 * 60 * 24, // 24 hours
@@ -88,3 +88,4 @@ export async function switchUserSession(email: string): Promise<SessionPayload |
   await setSessionCookie(payload);
   return payload;
 }
+

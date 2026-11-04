@@ -31,3 +31,4 @@ export async function POST(req: NextRequest) {
     timestamp: new Date().toISOString(),
   });
 }
+

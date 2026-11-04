@@ -1,0 +1,287 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  LayoutGrid,
+  Bell,
+  FileText,
+  ShieldCheck,
+  Users,
+  MessageSquare,
+  AlertTriangle,
+  Activity,
+  Layers,
+  Settings,
+  ChevronDown,
+  ExternalLink,
+  LogOut,
+  Building,
+} from 'lucide-react';
+
+interface SessionData {
+  userId: string;
+  email: string;
+  displayName: string;
+  organizationId: string;
+  organizationName: string;
+  role: string;
+}
+
+export default function ModernAppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [session, setSession] = useState<SessionData | null>(null);
+
+  // Check if current route is public (like /portal or /login or landing /)
+  const isPublicPage = pathname === '/' || pathname === '/portal' || pathname === '/login';
+
+  useEffect(() => {
+    fetch('/api/v1/me')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.authenticated) {
+          setSession(data.session);
+        }
+      })
+      .catch(() => {});
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    await fetch('/api/v1/auth/logout', { method: 'POST' });
+    setSession(null);
+    router.push('/login');
+    router.refresh();
+  };
+
+  // If public page (like /portal, /login, / landing), render clean layout
+  if (isPublicPage) {
+    return <div className="min-h-screen bg-slate-50 text-slate-900">{children}</div>;
+  }
+
+  // Get user avatar initials
+  const getInitials = (name?: string) => {
+    if (!name) return 'VM';
+    const parts = name.trim().split(' ');
+    if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    return name.substring(0, 2).toUpperCase();
+  };
+
+  const displayName = session?.displayName || 'Vikram Mehta';
+  const displayRole = session?.role === 'ORG_ADMIN' ? 'Org Admin' : (session?.role || 'Org Admin');
+  const orgName = session?.organizationName || 'Acme Technologies';
+
+  return (
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+      {/* 1. Left Sidebar */}
+      <aside className="w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between shrink-0 select-none h-screen sticky top-0 z-30">
+        <div className="p-4 space-y-5 overflow-y-auto">
+          {/* Organization Header */}
+          <div className="pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2.5 p-1 rounded-xl">
+              <div className="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                {orgName.charAt(0).toUpperCase()}
+              </div>
+              <div className="text-left truncate">
+                <div className="text-xs font-bold text-slate-900 leading-tight truncate">
+                  {orgName}
+                </div>
+                <div className="text-[10px] text-slate-400 font-medium">
+                  Active Workspace
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Navigation Groups */}
+          <nav className="space-y-5">
+            {/* Group 1: OVERVIEW */}
+            <div>
+              <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase px-3.5 mb-1.5 select-none pointer-events-none">
+                OVERVIEW
+              </div>
+              <div className="space-y-0.5">
+                <NavItem
+                  href="/org/dashboard"
+                  active={pathname === '/org/dashboard'}
+                  icon={LayoutGrid}
+                  label="Overview"
+                />
+              </div>
+            </div>
+
+            {/* Group 2: CONSENT OPS */}
+            <div>
+              <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase px-3.5 mb-1.5 select-none pointer-events-none">
+                CONSENT OPS
+              </div>
+              <div className="space-y-0.5">
+                <NavItem
+                  href="/org/notices"
+                  active={pathname === '/org/notices'}
+                  icon={Bell}
+                  label="Notices"
+                />
+                <NavItem
+                  href="/org/inventory"
+                  active={pathname === '/org/inventory'}
+                  icon={FileText}
+                  label="Purposes"
+                />
+                <NavItem
+                  href="/org/notices"
+                  active={pathname === '/org/notices' && pathname.includes('consent')}
+                  icon={ShieldCheck}
+                  label="Consents"
+                  badge={<span className="bg-blue-50 text-blue-600 font-semibold text-[11px] px-2 py-0.5 rounded-full">Live</span>}
+                />
+              </div>
+            </div>
+
+            {/* Group 3: PRIVACY OPS */}
+            <div>
+              <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase px-3.5 mb-1.5 select-none pointer-events-none">
+                PRIVACY OPS
+              </div>
+              <div className="space-y-0.5">
+                <NavItem
+                  href="/org/requests"
+                  active={pathname === '/org/requests'}
+                  icon={Users}
+                  label="Rights requests"
+                  badge={<span className="text-slate-400 text-xs font-medium group-hover:text-blue-600">12</span>}
+                />
+                <NavItem
+                  href="/org/requests"
+                  active={false}
+                  icon={MessageSquare}
+                  label="Grievances"
+                  badge={<span className="text-slate-400 text-xs font-medium group-hover:text-blue-600">3</span>}
+                />
+                <NavItem
+                  href="/org/incidents"
+                  active={pathname === '/org/incidents'}
+                  icon={AlertTriangle}
+                  label="Breach management"
+                />
+                <NavItem
+                  href="/org/reports"
+                  active={pathname === '/org/reports'}
+                  icon={Activity}
+                  label="Compliance"
+                />
+              </div>
+            </div>
+
+            {/* Group 4: PLATFORM */}
+            <div>
+              <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase px-3.5 mb-1.5 select-none pointer-events-none">
+                PLATFORM
+              </div>
+              <div className="space-y-0.5">
+                <NavItem
+                  href="/org/connectors"
+                  active={pathname === '/org/connectors'}
+                  icon={Layers}
+                  label="Integrations"
+                />
+                <NavItem
+                  href="/org/audit"
+                  active={pathname === '/org/audit'}
+                  icon={Settings}
+                  label="Settings"
+                />
+              </div>
+            </div>
+          </nav>
+        </div>
+
+        {/* User Profile Card (Strictly Displays Current Logged-in User, No Persona Switcher) */}
+        <div className="p-3.5 border-t border-slate-100 bg-white flex items-center justify-between">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-[#0c162d] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+              {getInitials(displayName)}
+            </div>
+            <div className="truncate">
+              <div className="text-xs font-bold text-slate-900 truncate">
+                {displayName}
+              </div>
+              <div className="text-[11px] text-slate-500 truncate">
+                {displayRole}
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handleLogout}
+            title="Sign out of platform"
+            className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      </aside>
+
+      {/* 2. Main Content Area */}
+      <div className="flex-1 flex flex-col min-h-screen overflow-y-auto">
+        {/* Top utility sub-bar: Citizen Portal + Live badge on the top right */}
+        <div className="h-12 px-8 flex items-center justify-end gap-3 border-b border-slate-200/50 bg-white/50 backdrop-blur-xs">
+          <Link
+            href="/portal"
+            target="_blank"
+            className="text-xs text-slate-500 hover:text-blue-600 flex items-center gap-1.5 font-medium transition-colors"
+          >
+            <span>Citizen Portal</span>
+            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+          </Link>
+
+          {/* Live badge set near Citizen Portal */}
+          <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Live</span>
+          </div>
+        </div>
+
+        <main className="flex-1 p-8 max-w-7xl w-full">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function NavItem({
+  href,
+  active,
+  icon: Icon,
+  label,
+  badge,
+}: {
+  href: string;
+  active: boolean;
+  icon: any;
+  label: string;
+  badge?: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-150 group cursor-pointer ${
+        active
+          ? 'bg-blue-50 text-blue-600 font-semibold shadow-2xs border border-blue-100/60'
+          : 'text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:font-medium'
+      }`}
+    >
+      <div className="flex items-center gap-2.5">
+        <Icon
+          className={`w-4 h-4 transition-colors ${
+            active ? 'text-blue-600' : 'text-slate-400 group-hover:text-blue-600'
+          }`}
+        />
+        <span>{label}</span>
+      </div>
+      {badge}
+    </Link>
+  );
+}

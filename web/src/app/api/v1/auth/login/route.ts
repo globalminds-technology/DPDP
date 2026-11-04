@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/server/db';
 import bcrypt from 'bcryptjs';
-import { setSessionCookie } from '@/server/auth/session';
+import { setSessionCookie, createSessionToken } from '@/server/auth/session';
 import { logAuditEvent } from '@/server/audit/audit-service';
 
 export async function POST(req: NextRequest) {
@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
       role: membership?.role || 'DATA_PRINCIPAL',
     };
 
+    const token = await createSessionToken(sessionPayload);
     await setSessionCookie(sessionPayload);
 
     await prisma.userIdentity.update({
@@ -85,7 +86,16 @@ export async function POST(req: NextRequest) {
       metadata: { role: sessionPayload.role },
     });
 
-    return NextResponse.json({ success: true, session: sessionPayload });
+    const response = NextResponse.json({ success: true, session: sessionPayload });
+    response.cookies.set('dpdp_session_token', token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24,
+    });
+
+    return response;
   } catch (error: any) {
     return NextResponse.json(
       { error: error?.message || 'Login failed' },
@@ -93,3 +103,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
