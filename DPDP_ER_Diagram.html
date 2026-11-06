@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DPDP Compliance Management System - Entity Relationship Diagram</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-col: column;
+    }
+    header {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .title-group h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-group p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+    button:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+    button.secondary {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    button.secondary:hover {
+      background: #475569;
+    }
+    #diagram-container {
+      flex: 1;
+      padding: 32px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+      background: #090d16;
+    }
+    .mermaid {
+      background: #0f172a;
+      padding: 32px;
+      border-radius: 16px;
+      border: 1px solid #1e293b;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      max-width: 100%;
+    }
+    @media print {
+      header { display: none; }
+      body, #diagram-container { background: white; color: black; }
+      .mermaid { border: none; box-shadow: none; background: white; }
+    }
+  </style>
+</head>
+<body>
+  <div style="display: flex; flex-direction: column; width: 100%; min-height: 100vh;">
+    <header>
+      <div class="title-group">
+        <h1>
+          <span>🛡️</span>
+          <span>DPDP Compliance Management System — ER Diagram</span>
+        </h1>
+        <p>25 Relational Models • Neon Cloud PostgreSQL • Multi-Tenant Schema Architecture</p>
+      </div>
+
+      <div class="btn-group">
+        <button id="btn-download-svg" class="secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download SVG
+        </button>
+        <button id="btn-download-png">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PNG
+        </button>
+        <button onclick="window.print()" class="secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print / PDF
+        </button>
+      </div>
+    </header>
+
+    <div id="diagram-container">
+      <div class="mermaid" id="mermaid-graph">
+erDiagram
+    Organization ||--o{ OrganizationMembership : "employs"
+    UserIdentity ||--o{ OrganizationMembership : "belongs to"
+
+    Organization ||--o{ DataSource : "owns"
+    Organization ||--o{ ProcessingPurpose : "establishes"
+    Organization ||--o{ DataInventoryItem : "catalogs"
+    Organization ||--o{ ConnectorInstance : "enrolls"
+    Organization ||--o{ DataPrincipalRequest : "receives"
+    Organization ||--o{ RetentionPolicy : "defines"
+    Organization ||--o{ PrivacyNotice : "publishes"
+    Organization ||--o{ Incident : "triages"
+    Organization ||--o{ AuditEvent : "logs"
+
+    DataSource ||--o{ DataInventoryItem : "contains"
+    ProcessingPurpose ||--o{ DataInventoryItem : "governs"
+    ProcessingPurpose ||--o{ ConsentEvent : "tracks"
+    DataSource ||--o{ ConnectorJob : "targets"
+
+    DataPrincipalRequest ||--o{ RequestTask : "decomposes into"
+    DataPrincipalRequest ||--o{ RequestApproval : "requires"
+    DataPrincipalRequest ||--o{ RequestCommunication : "logs"
+    DataPrincipalRequest ||--o{ RequestStatusEvent : "tracks history"
+    Organization ||--o{ RequestApproval : "authorizes"
+
+    ConnectorInstance ||--o{ ConnectorJob : "executes"
+    ConnectorJob ||--o{ ConnectorJobEvent : "emits"
+    ConnectorJob ||--o{ DeletionVerification : "proves"
+    Organization ||--o{ DeletionVerification : "validates"
+
+    RetentionPolicy ||--o{ RetentionReview : "schedules"
+    RetentionPolicy ||--o{ RetentionException : "governs"
+    Organization ||--o{ RetentionException : "approves"
+
+    PrivacyNotice ||--o{ NoticePublication : "versions"
+    NoticePublication ||--o{ ConsentEvent : "records consent on"
+    Organization ||--o{ ConsentEvent : "maintains"
+
+    Incident ||--o{ IncidentEvent : "timeline"
+    Incident ||--o{ IncidentEvidence : "locks"
+
+    Organization {
+        string id PK
+        string name
+        string slug UK
+        string status
+        string settings
+        datetime createdAt
+    }
+
+    UserIdentity {
+        string id PK
+        string email UK
+        string displayName
+        string passwordHash
+        string status
+        datetime lastLoginAt
+    }
+
+    OrganizationMembership {
+        string id PK
+        string organizationId FK
+        string userIdentityId FK
+        string role
+        string status
+    }
+
+    DataSource {
+        string id PK
+        string organizationId FK
+        string name
+        string sourceType
+        string owner
+        string status
+    }
+
+    ProcessingPurpose {
+        string id PK
+        string organizationId FK
+        string name
+        string lawfulBasis
+        string status
+    }
+
+    DataInventoryItem {
+        string id PK
+        string organizationId FK
+        string dataSourceId FK
+        string purposeId FK
+        string name
+        string dataCategory
+        string retentionPeriod
+    }
+
+    DataPrincipalRequest {
+        string id PK
+        string organizationId FK
+        string referenceNumber UK
+        string requesterName
+        string requesterEmail
+        string requestType
+        string status
+        string identityVerificationStatus
+        string priority
+    }
+
+    RequestApproval {
+        string id PK
+        string organizationId FK
+        string requestId FK
+        string targetType
+        string targetId
+        string decision
+        string decidedBy
+    }
+
+    ConnectorInstance {
+        string id PK
+        string organizationId FK
+        string name
+        string machineTokenHash UK
+        string version
+        string status
+        string capabilities
+        datetime lastSeenAt
+    }
+
+    ConnectorJob {
+        string id PK
+        string organizationId FK
+        string connectorInstanceId FK
+        string dataSourceId FK
+        string jobType
+        string status
+        string scopeDescriptor
+        string idempotencyKey UK
+    }
+
+    RetentionPolicy {
+        string id PK
+        string organizationId FK
+        string name
+        string scope
+        int retentionDays
+        string reviewInterval
+    }
+
+    RetentionException {
+        string id PK
+        string organizationId FK
+        string policyId FK
+        string reason
+        string legalHoldReason
+        string status
+    }
+
+    PrivacyNotice {
+        string id PK
+        string organizationId FK
+        string name
+        string language
+        string status
+    }
+
+    NoticePublication {
+        string id PK
+        string noticeId FK
+        string version
+        string content
+        string contentHash
+    }
+
+    ConsentEvent {
+        string id PK
+        string organizationId FK
+        string purposeId FK
+        string noticePublicationId FK
+        string subjectReference
+        string eventType
+        string channel
+    }
+
+    Incident {
+        string id PK
+        string organizationId FK
+        string referenceNumber UK
+        string title
+        string severity
+        string status
+        datetime discoveredAt
+    }
+
+    AuditEvent {
+        string id PK
+        string organizationId FK
+        string actorType
+        string actorId
+        string action
+        string outcome
+        string metadata
+        datetime occurredAt
+    }
+      </div>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        darkMode: true,
+        background: '#0f172a',
+        primaryColor: '#1e3a8a',
+        primaryTextColor: '#f8fafc',
+        primaryBorderColor: '#3b82f6',
+        lineColor: '#60a5fa',
+        secondaryColor: '#1e293b',
+        tertiaryColor: '#0f172a'
+      }
+    });
+
+    // Download SVG
+    document.getElementById('btn-download-svg').addEventListener('click', () => {
+      const svgElement = document.querySelector('.mermaid svg');
+      if (!svgElement) return alert('Diagram is still rendering, please wait 2 seconds...');
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgElement);
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DPDP_ER_Diagram.svg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // Download PNG
+    document.getElementById('btn-download-png').addEventListener('click', () => {
+      const svgElement = document.querySelector('.mermaid svg');
+      if (!svgElement) return alert('Diagram is still rendering, please wait 2 seconds...');
+      
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgElement);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const URLObj = window.URL || window.webkitURL || window;
+      const blobURL = URLObj.createObjectURL(svgBlob);
+
+      const image = new Image();
+      image.onload = () => {
+        const canvas = document.createElement('canvas');
+        // High-DPI scale for crystal clear output
+        const scale = 2;
+        const bbox = svgElement.getBoundingClientRect();
+        canvas.width = (bbox.width || 1200) * scale;
+        canvas.height = (bbox.height || 1600) * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = pngUrl;
+        a.download = 'DPDP_ER_Diagram.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URLObj.revokeObjectURL(blobURL);
+      };
+      image.src = blobURL;
+    });
+  </script>
+</body>
+</html>
