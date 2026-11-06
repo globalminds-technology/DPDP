@@ -4,7 +4,17 @@ This document contains the complete database entity-relationship model for the *
 
 ---
 
-## 1. Visual Entity-Relationship Diagram (Mermaid)
+## 1. ER Diagram Picture & Visual Files
+
+- **High-Resolution PNG Picture (6792 x 4734 px)**: [DPDP_ER_Diagram.png](./DPDP_ER_Diagram.png)
+- **Vector Graphic SVG (Infinite Zoom)**: [DPDP_ER_Diagram.svg](./DPDP_ER_Diagram.svg)
+- **Interactive Browser Canvas & Downloader**: [DPDP_ER_Diagram.html](./DPDP_ER_Diagram.html)
+
+![DPDP Compliance Platform ER Diagram](./DPDP_ER_Diagram.png)
+
+---
+
+## 2. Visual Entity-Relationship Diagram (Mermaid)
 
 ```mermaid
 erDiagram
@@ -387,3 +397,4 @@ erDiagram
 1. **Strict Cryptographic Multi-Tenancy:** Every functional record contains an indexed `organizationId`. Queries are strictly partitioned so tenants cannot access each other's data.
 2. **Data Privacy by Design:** Data Principal personal data is masked at rest; database credentials and plain SQL queries are never dispatched to customer connector nodes.
 3. **Statutory Non-Repudiation:** Approvals, consent events, notice revisions, and incident evidence are sealed with SHA-256 cryptographic hashes for regulatory audits under DPDP Rule mandates.
+
