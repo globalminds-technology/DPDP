@@ -21,3 +21,4 @@ export class AuditController {
     return this.auditService.getAuditEvents(orgId, limit ? Number(limit) : 50);
   }
 }
+

@@ -70,3 +70,4 @@ export class IncidentsController {
     return this.incidentsService.generateDpbiReport(id);
   }
 }
+

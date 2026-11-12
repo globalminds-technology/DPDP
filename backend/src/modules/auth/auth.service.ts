@@ -6,7 +6,7 @@ import { UserSessionPayload } from '../../common/decorators/current-user.decorat
 
 @Injectable()
 export class AuthService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   private get jwtSecret(): string {
     return process.env.JWT_SECRET || 'dpdp-dev-super-secret-key-change-in-production-min-32-chars';

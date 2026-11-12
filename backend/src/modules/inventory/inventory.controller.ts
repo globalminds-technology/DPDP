@@ -38,3 +38,4 @@ export class InventoryController {
     return this.inventoryService.createInventoryItem(orgId, data);
   }
 }
+

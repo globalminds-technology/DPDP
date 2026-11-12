@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. NestJS Enterprise Backend API
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dpdp-backend
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - NODE_ENV=production
+      - API_PREFIX=api/v1
+      - DATABASE_URL=postgresql://neondb_owner:npg_QVyuhs6bL8Bd@ep-still-queen-bdvpbasl-pooler.c-8.us-east-2.aws.neon.tech/dpdp_db?sslmode=require&channel_binding=require
+      - JWT_SECRET=dpdp-dev-super-secret-key-change-in-production-min-32-chars
+      - CORS_ORIGIN=http://localhost:3000
+      - CONNECTOR_API_KEY=dpdp-dev-connector-key-replace-in-production
+    networks:
+      - dpdp-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/api/v1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ---------------------------------------------------------------------------
+  # 2. Next.js Frontend User Interface & Citizen Portal
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: dpdp-web-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://neondb_owner:npg_QVyuhs6bL8Bd@ep-still-queen-bdvpbasl-pooler.c-8.us-east-2.aws.neon.tech/dpdp_db?sslmode=require&channel_binding=require
+      - JWT_SECRET=dpdp-dev-super-secret-key-change-in-production-min-32-chars
+      - NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+      - NEXT_PUBLIC_APP_NAME=DPDP Compliance Platform
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+    networks:
+      - dpdp-network
+
+  # ---------------------------------------------------------------------------
+  # 3. Customer-Side DPDP Data Connector Daemon
+  # ---------------------------------------------------------------------------
+  connector:
+    build:
+      context: ./connector
+      dockerfile: Dockerfile
+    container_name: dpdp-data-connector
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      - SAAS_BASE_URL=http://backend:4000
+      - MACHINE_TOKEN=dpdp-connector-token-demo-mumbai-01
+      - CONNECTOR_NAME=Acme Mumbai On-Premise Connector Node-01
+      - POLL_INTERVAL_MS=5000
+      - HEARTBEAT_INTERVAL_MS=15000
+    networks:
+      - dpdp-network
+
+networks:
+  dpdp-network:
+    driver: bridge
