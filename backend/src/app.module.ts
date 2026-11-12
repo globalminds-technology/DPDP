@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
+import { AppController } from './app.controller';
 import { AuthModule } from './modules/auth/auth.module';
 import { OrganizationsModule } from './modules/organizations/organizations.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
@@ -22,5 +23,6 @@ import { AuditModule } from './modules/audit/audit.module';
     ConnectorsModule,
     AuditModule,
   ],
+  controllers: [AppController],
 })
 export class AppModule {}
