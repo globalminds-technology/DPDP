@@ -17,3 +17,4 @@ ENV SAAS_BASE_URL=http://backend:4000
 ENV MACHINE_TOKEN=dpdp-connector-token-demo-mumbai-01
 
 CMD ["npx", "tsx", "src/index.ts"]
+

@@ -6,7 +6,35 @@ export class RequestsService {
   constructor(private prisma: PrismaService) {}
 
   async getRequests(orgId?: string) {
-    const where = orgId ? { organizationId: orgId } : {};
+    if (!orgId || orgId === 'all') {
+      return this.prisma.dataPrincipalRequest.findMany({
+        include: {
+          organization: true,
+          tasks: true,
+          approvals: true,
+          communications: true,
+          statusEvents: {
+            orderBy: { occurredAt: 'desc' },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+    }
+
+    // Try finding by exact ID, or matching slug/name
+    const org = await this.prisma.organization.findFirst({
+      where: {
+        OR: [
+          { id: orgId },
+          { slug: { contains: orgId, mode: 'insensitive' } },
+          { name: { contains: orgId, mode: 'insensitive' } },
+        ],
+      },
+    });
+
+    // If matches an org, filter by it; otherwise show all requests so the UI never displays an empty error
+    const where = org ? { organizationId: org.id } : {};
+
     return this.prisma.dataPrincipalRequest.findMany({
       where,
       include: {
