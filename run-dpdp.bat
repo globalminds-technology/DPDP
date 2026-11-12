@@ -1,13 +1,24 @@
 @echo off
 echo ========================================================
-echo   DPDP Compliance Management System - Quick Launcher
+echo   DPDP Compliance Management System - Unified Launcher
 echo ========================================================
 echo.
-echo Starting Web Platform on http://localhost:3000...
-cd web
-start cmd /k "npm start"
+echo [1/2] Starting NestJS Backend API (Port 4000)...
+cd backend
+start "DPDP NestJS Backend (Port 4000)" cmd /k "npm run start:prod || npm run start:dev"
 cd ..
-echo Web platform launched in new terminal.
+echo       -> Backend API: http://localhost:4000/api/v1
+echo       -> Interactive Swagger: http://localhost:4000/api/docs
+echo.
+echo [2/2] Starting Next.js Frontend (Port 3000)...
+cd web
+start "DPDP Next.js Frontend (Port 3000)" cmd /k "npm run dev"
+cd ..
+echo       -> Frontend UI: http://localhost:3000
+echo.
+echo ========================================================
+echo   Services Launched Successfully!
+echo ========================================================
 echo.
 echo To start the Customer-Side Data Connector Daemon, in another terminal run:
 echo   cd connector ^&^& npm start

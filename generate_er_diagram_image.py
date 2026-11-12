@@ -710,3 +710,4 @@ def generate_er_diagram():
 
 if __name__ == '__main__':
     generate_er_diagram()
+
