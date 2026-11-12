@@ -3,6 +3,11 @@ echo ========================================================
 echo   DPDP Compliance Management System - Unified Launcher
 echo ========================================================
 echo.
+echo Checking and freeing ports 3000 and 4000...
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":3000 " ^| findstr "LISTENING"') do taskkill /F /PID %%a >nul 2>&1
+for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":4000 " ^| findstr "LISTENING"') do taskkill /F /PID %%a >nul 2>&1
+echo Ports ready.
+echo.
 echo [1/2] Starting NestJS Backend API (Port 4000)...
 cd backend
 start "DPDP NestJS Backend (Port 4000)" cmd /k "npm run start:prod || npm run start:dev"
