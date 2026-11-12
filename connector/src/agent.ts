@@ -37,14 +37,19 @@ export class ConnectorAgent {
     console.log('[Connector] Agent stopped gracefully.');
   }
 
+  private get authHeaders(): Record<string, string> {
+    return {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${config.machineToken}`,
+      'x-connector-token': config.machineToken,
+    };
+  }
+
   async sendHeartbeat() {
     try {
       const res = await fetch(`${config.saasBaseUrl}/api/v1/connectors/heartbeat`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.machineToken}`,
-        },
+        headers: this.authHeaders,
         body: JSON.stringify({ version: config.version }),
       });
 
@@ -52,7 +57,7 @@ export class ConnectorAgent {
         const text = await res.text();
         console.warn(`[Connector] Heartbeat rejected (${res.status}): ${text}`);
       } else {
-        console.log(`[Connector] Heartbeat OK at ${new Date().toLocaleTimeString()}`);
+        console.log(`[Connector] Heartbeat OK at ${new Date().toLocaleTimeString()} (Status: 200 ACTIVE)`);
       }
     } catch (err: any) {
       console.warn(`[Connector] Heartbeat failed (SaaS offline or network issue): ${err.message}`);
@@ -63,10 +68,7 @@ export class ConnectorAgent {
     try {
       const res = await fetch(`${config.saasBaseUrl}/api/v1/connectors/jobs/poll`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.machineToken}`,
-        },
+        headers: this.authHeaders,
       });
 
       if (!res.ok) {
@@ -87,7 +89,6 @@ export class ConnectorAgent {
       }
     } catch (err: any) {
       // Quietly log polling error without crashing
-      // console.debug(`[Connector] Poll check: ${err.message}`);
     }
   }
 
@@ -116,10 +117,7 @@ export class ConnectorAgent {
     try {
       const claimRes = await fetch(`${config.saasBaseUrl}/api/v1/connectors/jobs/${job.jobId}/claim`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.machineToken}`,
-        },
+        headers: this.authHeaders,
       });
 
       if (!claimRes.ok) {
@@ -179,10 +177,7 @@ export class ConnectorAgent {
     try {
       const res = await fetch(`${config.saasBaseUrl}/api/v1/connectors/jobs/${jobId}/result`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.machineToken}`,
-        },
+        headers: this.authHeaders,
         body: JSON.stringify({
           status,
           resultMetadata: metadata,
@@ -200,4 +195,3 @@ export class ConnectorAgent {
     }
   }
 }
-
