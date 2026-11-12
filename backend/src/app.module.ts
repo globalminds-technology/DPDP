@@ -7,6 +7,7 @@ import { OrganizationsModule } from './modules/organizations/organizations.modul
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { RequestsModule } from './modules/requests/requests.module';
 import { ConnectorsModule } from './modules/connectors/connectors.module';
+import { IncidentsModule } from './modules/incidents/incidents.module';
 import { AuditModule } from './modules/audit/audit.module';
 
 @Module({
@@ -21,6 +22,7 @@ import { AuditModule } from './modules/audit/audit.module';
     InventoryModule,
     RequestsModule,
     ConnectorsModule,
+    IncidentsModule,
     AuditModule,
   ],
   controllers: [AppController],
