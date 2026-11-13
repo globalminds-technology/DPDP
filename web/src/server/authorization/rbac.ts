@@ -47,6 +47,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'REPORTS_EXPORT',
   ],
   ORG_ADMIN: [
+    'PLATFORM_MANAGE',
     'ORG_SETTINGS_MANAGE',
     'MEMBERS_MANAGE',
     'SOURCES_MANAGE',
