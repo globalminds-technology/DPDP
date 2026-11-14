@@ -62,20 +62,6 @@ export default function PlatformAdminPage() {
       alert(err.error || 'Failed to create organization');
     }
   };
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: orgName, slug: orgSlug }),
-    });
-
-    if (res.ok) {
-      setShowModal(false);
-      setOrgName('');
-      setOrgSlug('');
-      await fetchOrgs();
-    } else {
-      const err = await res.json();
-      alert(err.error || 'Failed to create organization');
-    }
-  };
 
   return (
     <div className="space-y-6">
