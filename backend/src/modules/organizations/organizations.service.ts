@@ -41,27 +41,4 @@ export class OrganizationsService {
       },
     });
   }
-
-  async createOrganization(data: { name: string; slug: string; settings?: any }, userId?: string) {
-    const org = await this.prisma.organization.create({
-      data: {
-        name: data.name,
-        slug: data.slug,
-        status: 'ACTIVE',
-        settings: JSON.stringify(data.settings || { industry: 'General Enterprise' }),
-      },
-    });
-
-    if (userId) {
-      await this.prisma.organizationMembership.create({
-        data: {
-          organizationId: org.id,
-          userIdentityId: userId,
-          role: 'ORG_ADMIN',
-        },
-      }).catch(() => {});
-    }
-
-    return org;
-  }
 }

@@ -54,18 +54,9 @@ export async function POST(req: NextRequest) {
     data: {
       name,
       slug,
-      settings: JSON.stringify(settings || { industry: 'General Enterprise', dpoContact: session.email }),
+      settings: JSON.stringify(settings || {}),
     },
   });
-
-  // Automatically attach creator as ORG_ADMIN for the new organization
-  await prisma.organizationMembership.create({
-    data: {
-      organizationId: org.id,
-      userIdentityId: session.userId,
-      role: 'ORG_ADMIN',
-    },
-  }).catch(() => {});
 
   await logAuditEvent({
     organizationId: org.id,

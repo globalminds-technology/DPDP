@@ -33,6 +33,8 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
   const pathname = usePathname();
   const router = useRouter();
   const [session, setSession] = useState<SessionData | null>(null);
+  const [organizations, setOrganizations] = useState<any[]>([]);
+  const [showOrgDropdown, setShowOrgDropdown] = useState(false);
 
   // Check if current route is public (like /portal or /login or landing /)
   const isPublicPage = pathname === '/' || pathname === '/portal' || pathname === '/login';
@@ -46,7 +48,32 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
         }
       })
       .catch(() => {});
+
+    fetch('/api/v1/organizations')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.organizations) {
+          setOrganizations(data.organizations);
+        }
+      })
+      .catch(() => {});
   }, [pathname]);
+
+  const handleSwitchOrg = async (orgId: string) => {
+    try {
+      const res = await fetch('/api/v1/auth/switch-org', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ organizationId: orgId }),
+      });
+      if (res.ok) {
+        setShowOrgDropdown(false);
+        window.location.reload();
+      }
+    } catch (err) {
+      console.error('Failed to switch workspace', err);
+    }
+  };
 
   const handleLogout = async () => {
     await fetch('/api/v1/auth/logout', { method: 'POST' });
@@ -77,21 +104,75 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
       {/* 1. Left Sidebar */}
       <aside className="w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between shrink-0 select-none h-screen sticky top-0 z-30">
         <div className="p-4 space-y-5 overflow-y-auto">
-          {/* Organization Header */}
-          <div className="pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2.5 p-1 rounded-xl">
-              <div className="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
-                {orgName.charAt(0).toUpperCase()}
-              </div>
-              <div className="text-left truncate">
-                <div className="text-xs font-bold text-slate-900 leading-tight truncate">
-                  {orgName}
+          {/* Organization Workspace Switcher Header */}
+          <div className="relative pb-3 border-b border-slate-100">
+            <button
+              onClick={() => setShowOrgDropdown(!showOrgDropdown)}
+              className="w-full flex items-center justify-between p-1 rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer text-left"
+              title="Click to switch active organization"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                  {orgName.charAt(0).toUpperCase()}
                 </div>
-                <div className="text-[10px] text-slate-400 font-medium">
-                  Active Workspace
+                <div className="truncate min-w-0">
+                  <div className="text-xs font-bold text-slate-900 leading-tight truncate">
+                    {orgName}
+                  </div>
+                  <div className="text-[10px] text-slate-400 font-medium flex items-center gap-1">
+                    <span>Active Workspace</span>
+                  </div>
                 </div>
               </div>
-            </div>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-transform shrink-0" />
+            </button>
+
+            {/* Dropdown Menu */}
+            {showOrgDropdown && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowOrgDropdown(false)}
+                />
+                <div className="absolute left-0 top-full mt-1 w-full bg-white rounded-xl border border-slate-200 shadow-xl z-50 p-1.5 space-y-1">
+                  <div className="text-[10px] font-semibold text-slate-400 px-2 py-1 uppercase tracking-wider">
+                    Switch Workspace
+                  </div>
+                  <div className="max-h-60 overflow-y-auto space-y-0.5">
+                    {organizations.map((org) => {
+                      const isSelected = org.id === session?.organizationId || org.name === orgName;
+                      return (
+                        <button
+                          key={org.id}
+                          onClick={() => handleSwitchOrg(org.id)}
+                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer ${
+                            isSelected
+                              ? 'bg-blue-50 text-blue-700 font-semibold'
+                              : 'text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className="truncate min-w-0 pr-1">
+                            <div className="truncate">{org.name}</div>
+                            <div className="text-[10px] text-slate-400 font-mono truncate">{org.slug}</div>
+                          </div>
+                          {isSelected && <ShieldCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="pt-1 border-t border-slate-100">
+                    <Link
+                      href="/platform"
+                      onClick={() => setShowOrgDropdown(false)}
+                      className="w-full flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-blue-600 hover:bg-blue-50 font-medium transition-colors"
+                    >
+                      <Building className="w-3.5 h-3.5" />
+                      <span>+ Register New Org</span>
+                    </Link>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Navigation Groups */}
