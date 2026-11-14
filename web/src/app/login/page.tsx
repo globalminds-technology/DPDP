@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Shield, Lock, ArrowRight, CheckCircle2, Building } from 'lucide-react';
 
 export default function LoginPage() {
@@ -103,11 +104,17 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="pt-3 border-t border-slate-100 text-center">
+          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2 text-center">
+            <Link
+              href="/register"
+              className="text-xs text-blue-600 hover:text-blue-700 font-semibold transition-colors"
+            >
+              New Organization? Register Your Company ↗
+            </Link>
             <a
               href="/portal"
               target="_blank"
-              className="text-xs text-slate-500 hover:text-blue-600 font-medium transition-colors"
+              className="text-xs text-slate-400 hover:text-slate-600 transition-colors"
             >
               Are you a citizen? Open Public Data Principal Portal ↗
             </a>

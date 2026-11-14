@@ -36,8 +36,8 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
   const [organizations, setOrganizations] = useState<any[]>([]);
   const [showOrgDropdown, setShowOrgDropdown] = useState(false);
 
-  // Check if current route is public (like /portal or /login or landing /)
-  const isPublicPage = pathname === '/' || pathname === '/portal' || pathname === '/login';
+  // Check if current route is public (like /portal, /login, /register, or landing /)
+  const isPublicPage = pathname === '/' || pathname === '/portal' || pathname === '/login' || pathname === '/register';
 
   useEffect(() => {
     fetch('/api/v1/me')
