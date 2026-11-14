@@ -18,6 +18,9 @@ export default function PlatformAdminPage() {
   const [showModal, setShowModal] = useState(false);
   const [orgName, setOrgName] = useState('');
   const [orgSlug, setOrgSlug] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('Password@12345');
+  const [provisionSuccess, setProvisionSuccess] = useState<any>(null);
 
   const fetchOrgs = async () => {
     setLoading(true);
@@ -38,6 +41,27 @@ export default function PlatformAdminPage() {
     e.preventDefault();
     const res = await fetch('/api/v1/organizations', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: orgName,
+        slug: orgSlug,
+        adminEmail: adminEmail || `admin@${orgSlug}.in`,
+        adminPassword: adminPassword || 'Password@12345',
+      }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      setProvisionSuccess(data);
+      setOrgName('');
+      setOrgSlug('');
+      setAdminEmail('');
+      await fetchOrgs();
+    } else {
+      const err = await res.json();
+      alert(err.error || 'Failed to create organization');
+    }
+  };
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: orgName, slug: orgSlug }),
     });
@@ -125,50 +149,93 @@ export default function PlatformAdminPage() {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-bold text-slate-900 text-base">Provision New Tenant Organization</h3>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">✕</button>
+              <button onClick={() => { setShowModal(false); setProvisionSuccess(null); }} className="text-slate-400 hover:text-slate-600">✕</button>
             </div>
 
-            <form onSubmit={handleCreateOrg} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-medium text-slate-700 mb-1">Organization Legal Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={orgName}
-                  onChange={(e) => setOrgName(e.target.value)}
-                  placeholder="e.g. Bharat Healthcare Pvt Ltd"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg"
-                />
+            {provisionSuccess ? (
+              <div className="space-y-4 text-xs">
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 space-y-2">
+                  <div className="font-bold text-sm">Tenant Provisioned Successfully!</div>
+                  <div><strong>Organization:</strong> {provisionSuccess.organization.name}</div>
+                  <div><strong>Admin Login:</strong> <code className="bg-emerald-100 px-1 py-0.5 rounded">{provisionSuccess.adminEmail}</code></div>
+                  <div><strong>Default Password:</strong> <code className="bg-emerald-100 px-1 py-0.5 rounded">{provisionSuccess.defaultPassword}</code></div>
+                  <div><strong>Connector Token:</strong> <code className="bg-emerald-100 px-1 py-0.5 rounded text-[10px]">{provisionSuccess.connectorToken}</code></div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    onClick={() => { setShowModal(false); setProvisionSuccess(null); }}
+                    className="px-4 py-2 bg-slate-900 text-white rounded-xl font-medium"
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
+            ) : (
+              <form onSubmit={handleCreateOrg} className="space-y-3.5 text-xs">
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Organization Legal Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={orgName}
+                    onChange={(e) => {
+                      setOrgName(e.target.value);
+                      if (!orgSlug || orgSlug === orgName.toLowerCase().replace(/[^a-z0-9]/g, '-')) {
+                        setOrgSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '-'));
+                      }
+                    }}
+                    placeholder="e.g. Bharat Healthcare Pvt Ltd"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  />
+                </div>
 
-              <div>
-                <label className="block font-medium text-slate-700 mb-1">Tenant Slug Identifier *</label>
-                <input
-                  type="text"
-                  required
-                  value={orgSlug}
-                  onChange={(e) => setOrgSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
-                  placeholder="e.g. bharat-health"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono"
-                />
-              </div>
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Tenant Slug Identifier *</label>
+                  <input
+                    type="text"
+                    required
+                    value={orgSlug}
+                    onChange={(e) => setOrgSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
+                    placeholder="e.g. bharat-health"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-[11px]"
+                  />
+                </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold"
-                >
-                  Provision Tenant
-                </button>
-              </div>
-            </form>
+                <div>
+                  <label className="block font-medium text-slate-700 mb-1">Primary Admin Work Email</label>
+                  <input
+                    type="email"
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
+                    placeholder={`admin@${orgSlug || 'company'}.in`}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
+                  />
+                  <p className="text-[10px] text-slate-400 mt-0.5">Defaults to admin@{orgSlug || 'company'}.in with password: Password@12345</p>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                  <a href="/register" target="_blank" className="text-[11px] text-blue-600 hover:underline">
+                    Looking for client self-service? Open /register ↗
+                  </a>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => setShowModal(false)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold"
+                  >
+                    Provision Tenant
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}
