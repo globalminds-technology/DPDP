@@ -185,14 +185,6 @@ export default function TenantCitizenPortalPage({
           </div>
 
           <div className="hidden sm:flex items-center space-x-3 text-xs text-slate-600">
-            <Link
-              href="/portal"
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition text-slate-600 font-medium"
-              title="View all organizations in the Central Directory"
-            >
-              <Globe className="w-3.5 h-3.5 text-slate-500" />
-              <span>All Organizations</span>
-            </Link>
             {org?.dpoEmail && (
               <a
                 href={`mailto:${org.dpoEmail}`}
