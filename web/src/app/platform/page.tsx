@@ -11,6 +11,7 @@ import {
   Radio,
   CheckCircle2,
   ExternalLink,
+  Globe,
 } from 'lucide-react';
 
 export default function PlatformAdminPage() {
@@ -80,6 +81,15 @@ export default function PlatformAdminPage() {
           </p>
         </div>
         <div className="flex items-center space-x-2">
+          <a
+            href="/portal"
+            target="_blank"
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition"
+            title="Open the central public directory portal"
+          >
+            <Globe className="w-3.5 h-3.5 text-slate-500" />
+            <span>Central Directory</span>
+          </a>
           <button
             onClick={() => setShowModal(true)}
             className="flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow transition"
