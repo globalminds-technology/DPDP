@@ -25,18 +25,18 @@ export default function IntegrationsPage() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [dsRes, connRes, auditRes] = await Promise.all([
+      const [dsRes, connRes, jobsRes] = await Promise.all([
         fetch('/api/v1/data-sources'),
         fetch('/api/v1/connectors'),
-        fetch('/api/v1/audit-events?action=CONNECTOR'),
+        fetch('/api/v1/connectors/jobs'),
       ]);
       const dsData = await dsRes.json();
       const connData = await connRes.json();
-      const jobsData = await auditRes.json();
+      const jobsData = await jobsRes.json();
 
       setDataSources(dsData.dataSources || []);
       setConnectors(connData.connectors || []);
-      setJobs(jobsData.events || []);
+      setJobs(jobsData.jobs || []);
     } finally {
       setLoading(false);
     }
@@ -176,7 +176,98 @@ export default function IntegrationsPage() {
         </div>
       </div>
 
-      {/* 4. Terminal Instructions Card */}
+      {/* 4. Live Jobs & Database Execution History Table */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-blue-600" />
+            <span>Live Connector Execution History & Database Jobs ({jobs.length})</span>
+          </h3>
+          <span className="text-[11px] text-slate-400">
+            Real-time telemetry reported from internal VPC daemon
+          </span>
+        </div>
+
+        <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 tracking-wider uppercase bg-slate-50/50">
+                  <th className="px-5 py-3.5">JOB ID & OPERATION</th>
+                  <th className="px-5 py-3.5">TARGET DATA SOURCE</th>
+                  <th className="px-5 py-3.5">EXECUTED BY NODE</th>
+                  <th className="px-5 py-3.5">STATUS</th>
+                  <th className="px-5 py-3.5">TELEMETRY & RESULT</th>
+                  <th className="px-5 py-3.5">TIME</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {jobs.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-8 text-center text-slate-400 text-xs">
+                      No connector execution jobs recorded yet. Click &quot;Dispatch Read-Only Search Job&quot; or &quot;Run Schema Discovery&quot; above to trigger a live run.
+                    </td>
+                  </tr>
+                ) : (
+                  jobs.map((job) => {
+                    const isSuccess = job.status === 'COMPLETED';
+                    const isPending = job.status === 'PENDING' || job.status === 'CLAIMED';
+                    let metaText = '—';
+                    try {
+                      if (job.resultMetadata) {
+                        const m = typeof job.resultMetadata === 'string' ? JSON.parse(job.resultMetadata) : job.resultMetadata;
+                        if (m.matchCount !== undefined) metaText = `${m.matchCount} records found (${m.note || 'scanned'})`;
+                        else if (m.tables) metaText = `${m.tables.length} tables discovered: ${m.tables.map((t: any) => t.name).join(', ')}`;
+                        else if (m.success) metaText = `Record ${m.erasedReference || ''} purged`;
+                        else if (m.info) metaText = m.info;
+                        else if (m.error) metaText = `Error: ${m.error}`;
+                      }
+                    } catch {}
+
+                    return (
+                      <tr key={job.id} className="hover:bg-slate-50/60 transition-colors">
+                        <td className="px-5 py-3.5">
+                          <div className="font-mono font-bold text-slate-900">{job.id.slice(0, 14)}...</div>
+                          <div className="text-[10px] font-semibold text-blue-600 font-mono mt-0.5">{job.jobType}</div>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="font-semibold text-slate-800">{job.dataSource?.name || 'Internal Database'}</div>
+                          <div className="text-[10px] text-slate-400">{job.dataSource?.sourceType || 'PostgreSQL'}</div>
+                        </td>
+                        <td className="px-5 py-3.5 text-slate-600 text-[11px]">
+                          {job.connectorInstance?.name || 'Acme Mumbai Node-01'}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              isSuccess
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                                : isPending
+                                ? 'bg-amber-50 text-amber-700 border border-amber-100'
+                                : 'bg-rose-50 text-rose-700 border border-rose-100'
+                            }`}
+                          >
+                            {isSuccess && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+                            <span>{job.status}</span>
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-slate-600 text-[11px] max-w-xs truncate">
+                          {metaText}
+                        </td>
+                        <td className="px-5 py-3.5 text-slate-400 text-[11px] whitespace-nowrap">
+                          {new Date(job.createdAt).toLocaleTimeString()}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Terminal Instructions Card */}
       <div className="bg-[#0b1220] rounded-2xl p-5 text-white shadow-sm space-y-3 font-mono text-xs">
         <div className="flex items-center justify-between text-slate-400">
           <div className="flex items-center gap-2 text-slate-200 font-sans font-bold">
