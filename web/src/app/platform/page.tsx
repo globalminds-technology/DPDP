@@ -10,6 +10,7 @@ import {
   Database,
   Radio,
   CheckCircle2,
+  ExternalLink,
 } from 'lucide-react';
 
 export default function PlatformAdminPage() {
@@ -101,9 +102,21 @@ export default function PlatformAdminPage() {
                 <span className="font-bold text-sm text-slate-900">{org.name}</span>
                 <div className="text-[11px] font-mono text-slate-400">slug: {org.slug}</div>
               </div>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                {org.status}
-              </span>
+              <div className="flex items-center gap-2">
+                <a
+                  href={`/portal/${org.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition"
+                  title="Open Citizen Privacy Portal for this organization"
+                >
+                  <span>Citizen Portal</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                  {org.status}
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-xs pt-1">

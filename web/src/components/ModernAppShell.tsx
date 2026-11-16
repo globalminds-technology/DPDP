@@ -36,8 +36,8 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
   const [organizations, setOrganizations] = useState<any[]>([]);
   const [showOrgDropdown, setShowOrgDropdown] = useState(false);
 
-  // Check if current route is public (like /portal, /login, /register, or landing /)
-  const isPublicPage = pathname === '/' || pathname === '/portal' || pathname === '/login' || pathname === '/register';
+  // Check if current route is public (like /portal, /portal/*, /login, /register, or landing /)
+  const isPublicPage = pathname === '/' || pathname.startsWith('/portal') || pathname === '/login' || pathname === '/register';
 
   useEffect(() => {
     fetch('/api/v1/me')
@@ -98,6 +98,9 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
   const displayName = session?.displayName || 'Vikram Mehta';
   const displayRole = session?.role === 'ORG_ADMIN' ? 'Org Admin' : (session?.role || 'Org Admin');
   const orgName = session?.organizationName || 'Acme Technologies';
+
+  const currentOrg = organizations.find((o) => o.id === session?.organizationId);
+  const portalUrl = currentOrg?.slug ? `/portal/${currentOrg.slug}` : '/portal';
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -309,7 +312,7 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
         {/* Top utility sub-bar: Citizen Portal + Live badge on the top right */}
         <div className="h-12 px-8 flex items-center justify-end gap-3 border-b border-slate-200/50 bg-white/50 backdrop-blur-xs">
           <Link
-            href="/portal"
+            href={portalUrl}
             target="_blank"
             className="text-xs text-slate-500 hover:text-blue-600 flex items-center gap-1.5 font-medium transition-colors"
           >
