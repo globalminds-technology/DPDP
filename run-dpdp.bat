@@ -25,7 +25,7 @@ echo [3/3] Starting DPDP Data Connector Agent (Customer Node)...
 cd connector
 start "DPDP Data Connector Daemon" cmd /k "npm start"
 cd ..
-echo       -> Connector Daemon: 15s Heartbeat & Outbound Polling
+echo       -> Connector Daemon: 15s Heartbeat ^& Outbound Polling
 echo.
 echo ========================================================
 echo   All 3 Services Launched Successfully!

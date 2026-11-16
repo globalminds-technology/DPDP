@@ -345,6 +345,19 @@ export default function RequestsManagementPage() {
                 </div>
               </div>
 
+              {/* Requester Message / Notes Callout */}
+              {selectedRequest.communications?.some((c: any) => c.direction === 'INBOUND') && (
+                <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-100 text-xs space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold text-blue-900">
+                    <MessageSquare className="w-3.5 h-3.5 text-blue-600" />
+                    <span>Citizen&apos;s Submitted Notes / Scope:</span>
+                  </div>
+                  <p className="text-slate-700 leading-relaxed pl-5 font-medium">
+                    &ldquo;{selectedRequest.communications.find((c: any) => c.direction === 'INBOUND')?.message}&rdquo;
+                  </p>
+                </div>
+              )}
+
               {/* Identity Verification Stage */}
               <div className="p-4 rounded-xl border border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
@@ -515,10 +528,21 @@ export default function RequestsManagementPage() {
                   {selectedRequest.communications?.map((comm: any) => (
                     <div key={comm.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
                       <div className="flex items-center justify-between text-[11px] text-slate-500">
-                        <span className="font-bold text-slate-800">{comm.subject}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              comm.direction === 'INBOUND'
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-slate-200 text-slate-700'
+                            }`}
+                          >
+                            {comm.direction === 'INBOUND' ? 'Citizen Note' : 'Official Notice'}
+                          </span>
+                          <span className="font-bold text-slate-800">{comm.subject}</span>
+                        </div>
                         <span>{new Date(comm.sentAt).toLocaleDateString()}</span>
                       </div>
-                      <p className="text-slate-600 leading-relaxed">{comm.message}</p>
+                      <p className="text-slate-600 leading-relaxed pl-1">{comm.message}</p>
                     </div>
                   ))}
                 </div>

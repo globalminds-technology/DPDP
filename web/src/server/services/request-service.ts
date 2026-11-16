@@ -9,6 +9,7 @@ export async function createDataPrincipalRequest(data: {
   requestType: 'ACCESS' | 'CORRECTION' | 'ERASURE' | 'NOMINATION' | 'GRIEVANCE';
   priority?: string;
   channel?: string;
+  notes?: string;
   actorId?: string;
 }) {
   const currentYear = new Date().getFullYear();
@@ -57,6 +58,19 @@ export async function createDataPrincipalRequest(data: {
       message: `Your request (${data.requestType}) has been logged. Tracking reference: ${referenceNumber}. Please verify your identity if requested.`,
     },
   });
+
+  if (data.notes && data.notes.trim()) {
+    await prisma.requestCommunication.create({
+      data: {
+        requestId: request.id,
+        channel: 'PORTAL',
+        direction: 'INBOUND',
+        sender: data.requesterEmail,
+        subject: `Requester Notes (${data.requestType})`,
+        message: data.notes.trim(),
+      },
+    });
+  }
 
   await logAuditEvent({
     organizationId: data.organizationId,

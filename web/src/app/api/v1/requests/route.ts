@@ -101,6 +101,7 @@ export async function POST(req: NextRequest) {
     requesterPhone: body.requesterPhone,
     requestType: body.requestType,
     priority: body.priority || 'MEDIUM',
+    notes: body.notes,
     actorId: session?.userId,
   });
 
