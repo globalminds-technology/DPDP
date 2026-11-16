@@ -22,6 +22,7 @@ export default function OrgDashboardPage() {
   const [metrics, setMetrics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
+  const [orgSlug, setOrgSlug] = useState<string>('acme-tech');
 
   const fetchMetrics = () => {
     setLoading(true);
@@ -35,6 +36,23 @@ export default function OrgDashboardPage() {
 
   useEffect(() => {
     fetchMetrics();
+    fetch('/api/v1/me')
+      .then((r) => r.json())
+      .then((d) => {
+        const slug = d.session?.organizationSlug || d.user?.memberships?.[0]?.organizationSlug;
+        if (slug) {
+          setOrgSlug(slug);
+        } else if (d.session?.organizationId) {
+          fetch('/api/v1/portal')
+            .then((res) => res.json())
+            .then((portalData) => {
+              const matched = portalData.organizations?.find((o: any) => o.id === d.session.organizationId);
+              if (matched?.slug) setOrgSlug(matched.slug);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const totalRequests = metrics?.requests?.total ?? 4;
@@ -278,7 +296,7 @@ export default function OrgDashboardPage() {
 
           <div className="pt-2 border-t border-slate-100">
             <Link
-              href="/portal"
+              href={`/portal/${orgSlug}`}
               target="_blank"
               className="w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-blue-50 hover:text-blue-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors border border-slate-200/70 cursor-pointer"
             >

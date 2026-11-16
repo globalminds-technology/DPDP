@@ -25,6 +25,7 @@ export default function RequestsManagementPage() {
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedRequest, setSelectedRequest] = useState<any | null>(null);
+  const [orgSlug, setOrgSlug] = useState<string>('acme-tech');
 
   // Filters
   const [statusFilter, setStatusFilter] = useState('');
@@ -40,6 +41,26 @@ export default function RequestsManagementPage() {
 
   // Approval reason
   const [approvalReason, setApprovalReason] = useState('');
+
+  useEffect(() => {
+    fetch('/api/v1/me')
+      .then((r) => r.json())
+      .then((d) => {
+        const slug = d.session?.organizationSlug || d.user?.memberships?.[0]?.organizationSlug;
+        if (slug) {
+          setOrgSlug(slug);
+        } else if (d.session?.organizationId) {
+          fetch('/api/v1/portal')
+            .then((res) => res.json())
+            .then((portalData) => {
+              const matched = portalData.organizations?.find((o: any) => o.id === d.session.organizationId);
+              if (matched?.slug) setOrgSlug(matched.slug);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const fetchRequests = async () => {
     setLoading(true);
@@ -188,7 +209,7 @@ export default function RequestsManagementPage() {
             <span>Sync</span>
           </button>
           <a
-            href="/portal"
+            href={`/portal/${orgSlug}`}
             target="_blank"
             className="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm flex items-center gap-2 transition-colors cursor-pointer"
           >

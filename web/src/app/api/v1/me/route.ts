@@ -29,6 +29,7 @@ export async function GET() {
       memberships: user?.memberships.map((m) => ({
         organizationId: m.organizationId,
         organizationName: m.organization.name,
+        organizationSlug: m.organization.slug,
         role: m.role,
       })),
     },
