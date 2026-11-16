@@ -145,34 +145,48 @@ export default function RequestsManagementPage() {
 
   const handleApprovalDecision = async (approvalId: string, decision: 'APPROVED' | 'REJECTED') => {
     if (!selectedRequest) return;
-    const res = await fetch(`/api/v1/requests/${selectedRequest.id}/approvals`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        approvalId,
-        decision,
-        reason: decision === 'APPROVED' ? 'Approved by authorized officer' : 'Rejected after policy review',
-      }),
-    });
+    try {
+      const res = await fetch(`/api/v1/requests/${selectedRequest.id}/approvals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          approvalId,
+          decision,
+          reason: decision === 'APPROVED' ? 'Approved by authorized officer' : 'Rejected after policy review',
+        }),
+      });
 
-    if (res.ok) {
-      await fetchRequests();
+      const data = await res.json();
+      if (res.ok) {
+        await fetchRequests();
+      } else {
+        alert(data.error || 'Failed to record approval decision');
+      }
+    } catch {
+      alert('Network error recording approval decision');
     }
   };
 
   const handleRequestApproval = async () => {
     if (!selectedRequest) return;
-    const res = await fetch(`/api/v1/requests/${selectedRequest.id}/approvals`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        reason: approvalReason || 'Dual approval requested for high-impact action',
-      }),
-    });
+    try {
+      const res = await fetch(`/api/v1/requests/${selectedRequest.id}/approvals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reason: approvalReason || 'Dual approval requested for high-impact action',
+        }),
+      });
 
-    if (res.ok) {
-      setApprovalReason('');
-      await fetchRequests();
+      const data = await res.json();
+      if (res.ok) {
+        setApprovalReason('');
+        await fetchRequests();
+      } else {
+        alert(data.error || 'Failed to request approval');
+      }
+    } catch {
+      alert('Network error submitting approval request');
     }
   };
 

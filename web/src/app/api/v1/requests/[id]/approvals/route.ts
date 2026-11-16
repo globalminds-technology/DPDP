@@ -7,10 +7,12 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const { session, errorResponse } = await authorizeUser('REQUESTS_APPROVE');
-  if (errorResponse) return errorResponse;
+  const body = await req.json();
+  const { decision, reason, approvalId } = body;
 
-  const { decision, reason, approvalId } = await req.json();
+  const requiredPerm = approvalId ? 'REQUESTS_APPROVE' : 'REQUESTS_MANAGE';
+  const { session, errorResponse } = await authorizeUser(requiredPerm);
+  if (errorResponse) return errorResponse;
 
   if (approvalId) {
     // Deciding an existing approval
