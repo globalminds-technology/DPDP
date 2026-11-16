@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   FileText,
   Search,
@@ -12,10 +13,16 @@ import {
   Send,
   HelpCircle,
   Lock,
+  ExternalLink,
+  Building2,
 } from 'lucide-react';
 
 export default function DataPrincipalPortalPage() {
   const [activeTab, setActiveTab] = useState<'submit' | 'track'>('submit');
+
+  // Organizations
+  const [organizations, setOrganizations] = useState<Array<{ id: string; name: string; slug: string }>>([]);
+  const [selectedOrgId, setSelectedOrgId] = useState<string>('');
 
   // Submission Form State
   const [fullName, setFullName] = useState('');
@@ -32,6 +39,18 @@ export default function DataPrincipalPortalPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
 
+  useEffect(() => {
+    fetch('/api/v1/portal')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.organizations && data.organizations.length > 0) {
+          setOrganizations(data.organizations);
+          setSelectedOrgId(data.organizations[0].id);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -40,6 +59,7 @@ export default function DataPrincipalPortalPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          organizationId: selectedOrgId || undefined,
           requesterName: fullName,
           requesterEmail: email,
           requesterPhone: phone,
@@ -159,6 +179,46 @@ export default function DataPrincipalPortalPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              {organizations.length > 0 && (
+                <div className="p-4 bg-indigo-50/50 rounded-xl border border-indigo-100 space-y-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <label className="block text-xs font-bold text-slate-800">
+                      Target Organization (Data Fiduciary) *
+                    </label>
+                    <span className="text-[11px] text-slate-500">
+                      Select which organization holds your personal data
+                    </span>
+                  </div>
+                  <select
+                    value={selectedOrgId}
+                    onChange={(e) => setSelectedOrgId(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  >
+                    {organizations.map((org) => (
+                      <option key={org.id} value={org.id}>
+                        {org.name} (/portal/{org.slug})
+                      </option>
+                    ))}
+                  </select>
+                  {(() => {
+                    const matched = organizations.find((o) => o.id === selectedOrgId);
+                    if (!matched) return null;
+                    return (
+                      <div className="pt-1 flex items-center justify-between text-[11px] text-slate-600">
+                        <span>Direct tenant link: <code className="font-mono text-indigo-700 font-semibold">/portal/{matched.slug}</code></span>
+                        <Link
+                          href={`/portal/${matched.slug}`}
+                          className="text-indigo-600 font-semibold hover:underline inline-flex items-center gap-1"
+                        >
+                          <span>Open Branded Portal</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
