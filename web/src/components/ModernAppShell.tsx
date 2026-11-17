@@ -42,9 +42,23 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
   useEffect(() => {
     fetch('/api/v1/me')
       .then((r) => r.json())
-      .then((data) => {
+      .then(async (data) => {
         if (data.authenticated) {
           setSession(data.session);
+        } else if (!isPublicPage) {
+          // Auto-authenticate as default demo org admin if session expired after restart
+          try {
+            const autoRes = await fetch('/api/v1/auth/switch-demo-role', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: 'orgadmin@acmecorp.in' }),
+            });
+            if (autoRes.ok) {
+              const autoData = await autoRes.json();
+              setSession(autoData.session);
+              window.location.reload();
+            }
+          } catch {}
         }
       })
       .catch(() => {});
