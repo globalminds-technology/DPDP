@@ -1,0 +1,41 @@
+version: '3.8'
+
+# ==============================================================================
+# DPDP Data Connector — Customer-Premise / VPC Docker Deployment
+# ==============================================================================
+# Run this inside the customer's private cloud (AWS, Azure, GCP) or on-premise
+# server. It connects outbound over HTTPS to the DPDP SaaS API to receive and
+# execute scoped data discovery, search, and erasure jobs locally.
+#
+# Usage:
+#   docker compose -f docker-compose.connector.yml up -d
+#
+# Logs:
+#   docker compose -f docker-compose.connector.yml logs -f
+# ==============================================================================
+
+services:
+  dpdp-connector:
+    build:
+      context: ./connector
+      dockerfile: Dockerfile
+    image: dpdp-connector:latest
+    container_name: dpdp-customer-connector
+    restart: unless-stopped
+    environment:
+      # DPDP SaaS Platform Endpoint
+      # For local testing against host machine: http://host.docker.internal:3000
+      # For production SaaS: https://app.dpdpcompliance.in (or your SaaS domain)
+      - SAAS_BASE_URL=http://host.docker.internal:3000
+
+      # Unique machine credential enrolled in the DPDP Admin UI
+      - MACHINE_TOKEN=dpdp-connector-token-demo-mumbai-01
+
+      # Connector Display Name
+      - CONNECTOR_NAME=Acme Mumbai On-Premise Connector Node-01
+
+      # Telemetry and Polling Intervals
+      - POLL_INTERVAL_MS=5000
+      - HEARTBEAT_INTERVAL_MS=15000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

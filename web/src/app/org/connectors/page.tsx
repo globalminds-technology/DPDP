@@ -13,6 +13,9 @@ import {
   Terminal,
   Zap,
   Lock,
+  Copy,
+  Check,
+  Container,
 } from 'lucide-react';
 
 export default function IntegrationsPage() {
@@ -21,6 +24,8 @@ export default function IntegrationsPage() {
   const [jobs, setJobs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [triggering, setTriggering] = useState(false);
+  const [daemonTab, setDaemonTab] = useState<'docker' | 'compose' | 'node'>('docker');
+  const [copied, setCopied] = useState(false);
 
   const fetchData = async () => {
     setLoading(true);
@@ -267,21 +272,114 @@ export default function IntegrationsPage() {
         </div>
       </div>
 
-      {/* 5. Terminal Instructions Card */}
-      <div className="bg-[#0b1220] rounded-2xl p-5 text-white shadow-sm space-y-3 font-mono text-xs">
-        <div className="flex items-center justify-between text-slate-400">
+      {/* 5. Terminal Instructions Card (Docker & CLI Modes) */}
+      <div className="bg-[#0b1220] rounded-2xl p-6 text-white shadow-sm space-y-4 font-mono text-xs border border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-slate-400 border-b border-slate-800/80 pb-4">
           <div className="flex items-center gap-2 text-slate-200 font-sans font-bold">
-            <Terminal className="w-4 h-4 text-emerald-400" />
-            <span>Run Customer-Side Data Connector Daemon</span>
+            <Container className="w-4 h-4 text-emerald-400" />
+            <span>Deploy Customer-Side Data Connector Daemon</span>
           </div>
-          <span className="text-[11px] text-slate-500 font-sans">Separate Process (Node.js)</span>
+          <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 font-sans">
+            <button
+              onClick={() => setDaemonTab('docker')}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                daemonTab === 'docker' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Docker (Container)
+            </button>
+            <button
+              onClick={() => setDaemonTab('compose')}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                daemonTab === 'compose' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Docker Compose
+            </button>
+            <button
+              onClick={() => setDaemonTab('node')}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                daemonTab === 'node' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Node.js CLI
+            </button>
+          </div>
         </div>
-        <p className="text-slate-400 font-sans text-xs">
-          To simulate the live customer-side data connector polling jobs and communicating with the SaaS API:
-        </p>
-        <div className="bg-black/60 p-3 rounded-xl border border-slate-800 text-emerald-400 select-all">
-          cd connector && npm start
+
+        <div className="text-slate-400 font-sans text-xs leading-relaxed">
+          {daemonTab === 'docker' && (
+            <span>Run the lightweight isolated Docker container inside your corporate network or private cloud VPC:</span>
+          )}
+          {daemonTab === 'compose' && (
+            <span>Run the multi-container configuration with auto-restart and isolated logging using Docker Compose:</span>
+          )}
+          {daemonTab === 'node' && (
+            <span>Run directly on any bare-metal server or developer machine with Node.js installed:</span>
+          )}
         </div>
+
+        {/* Code Snippet Box */}
+        {daemonTab === 'docker' && (
+          <div className="relative bg-black/60 p-4 rounded-xl border border-slate-800 text-emerald-400 select-all font-mono text-[11px] leading-relaxed">
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText('docker run -d --name dpdp-connector --restart unless-stopped -e SAAS_BASE_URL=http://host.docker.internal:3000 -e MACHINE_TOKEN=dpdp-connector-token-demo-mumbai-01 dpdp-connector');
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+              title="Copy Command"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+            <div className="text-slate-500"># 1. Build local container image</div>
+            <div>cd connector && docker build -t dpdp-connector .</div>
+            <div className="mt-2 text-slate-500"># 2. Run background daemon connected to SaaS</div>
+            <div>docker run -d --name dpdp-connector --restart unless-stopped \</div>
+            <div className="pl-4">-e SAAS_BASE_URL=http://host.docker.internal:3000 \</div>
+            <div className="pl-4">-e MACHINE_TOKEN=dpdp-connector-token-demo-mumbai-01 \</div>
+            <div className="pl-4">dpdp-connector</div>
+          </div>
+        )}
+
+        {daemonTab === 'compose' && (
+          <div className="relative bg-black/60 p-4 rounded-xl border border-slate-800 text-emerald-400 select-all font-mono text-[11px] leading-relaxed">
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText('docker compose -f docker-compose.connector.yml up -d');
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+              title="Copy Command"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+            <div className="text-slate-500"># Start connector in detached background mode</div>
+            <div>docker compose -f docker-compose.connector.yml up -d</div>
+            <div className="mt-2 text-slate-500"># Stream live audit and polling logs</div>
+            <div>docker compose -f docker-compose.connector.yml logs -f</div>
+          </div>
+        )}
+
+        {daemonTab === 'node' && (
+          <div className="relative bg-black/60 p-4 rounded-xl border border-slate-800 text-emerald-400 select-all font-mono text-[11px] leading-relaxed">
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText('cd connector && npm install && npm start');
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+              title="Copy Command"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+            <div className="text-slate-500"># Install dependencies & run connector daemon</div>
+            <div>cd connector && npm install && npm start</div>
+          </div>
+        )}
       </div>
     </div>
   );
