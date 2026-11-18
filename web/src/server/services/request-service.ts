@@ -1,5 +1,6 @@
 import { prisma } from '../db';
 import { logAuditEvent } from '../audit/audit-service';
+import { NotificationService } from '../notifications/email-service';
 
 export async function createDataPrincipalRequest(data: {
   organizationId: string;
@@ -118,6 +119,63 @@ export async function createDataPrincipalRequest(data: {
     metadata: { referenceNumber, requestType: data.requestType },
   });
 
+  // Automated Statutory Notification Dispatch (Email & SMS)
+  try {
+    const org = await prisma.organization.findUnique({
+      where: { id: data.organizationId },
+      select: { name: true, slug: true },
+    });
+
+    const membership = await prisma.organizationMembership.findFirst({
+      where: {
+        organizationId: data.organizationId,
+        role: { in: ['DPO', 'ORG_ADMIN'] },
+      },
+      include: { user: true },
+    });
+
+    const orgName = org?.name || 'DPDP Data Fiduciary';
+    const orgSlug = org?.slug || 'acme-tech';
+    const dpoEmail = membership?.user?.email || 'dpo@acme.example.in';
+
+    // 1. Citizen Acknowledgment Email
+    await NotificationService.sendCitizenAcknowledgmentEmail({
+      recipientEmail: data.requesterEmail,
+      recipientName: data.requesterName,
+      referenceNumber,
+      requestType: data.requestType,
+      organizationName: orgName,
+      organizationSlug: orgSlug,
+      slaDays: daysAllowed,
+      organizationId: data.organizationId,
+    });
+
+    // 2. Citizen SMS Notification if phone provided
+    if (data.requesterPhone && data.requesterPhone.trim()) {
+      await NotificationService.sendSmsNotification({
+        phoneNumber: data.requesterPhone,
+        message: `Your DPDP statutory request (${data.requestType}) is registered with ${orgName}. Ref: ${referenceNumber}. Track status at /portal/${orgSlug}`,
+        organizationId: data.organizationId,
+        referenceNumber,
+      });
+    }
+
+    // 3. Urgent DPO Alert Email
+    await NotificationService.sendDpoUrgentAlertEmail({
+      dpoEmail,
+      orgName,
+      requestType: data.requestType,
+      referenceNumber,
+      requesterName: data.requesterName,
+      requesterEmail: data.requesterEmail,
+      isMinor: !!data.isMinor,
+      isNomination: !!data.nomineeName,
+      organizationId: data.organizationId,
+    });
+  } catch (notifErr: any) {
+    console.warn('[RequestService] Automated notification dispatch error:', notifErr.message);
+  }
+
   return request;
 }
 
@@ -161,6 +219,29 @@ export async function updateRequestStatus(
     outcome: 'SUCCESS',
     metadata: { from: existing.status, to: toStatus, reason },
   });
+
+  // Notify citizen on status resolution
+  if (['COMPLETED', 'REJECTED', 'FULFILLED', 'IN_PROGRESS'].includes(toStatus)) {
+    try {
+      const org = await prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { name: true, slug: true },
+      });
+      await NotificationService.sendCitizenStatusUpdateEmail({
+        recipientEmail: existing.requesterEmail,
+        recipientName: existing.requesterName,
+        referenceNumber: existing.referenceNumber,
+        requestType: existing.requestType,
+        newStatus: toStatus,
+        organizationName: org?.name || 'DPDP Data Fiduciary',
+        organizationSlug: org?.slug || 'acme-tech',
+        reason,
+        organizationId,
+      });
+    } catch (notifErr: any) {
+      console.warn('[RequestService] Status notification error:', notifErr.message);
+    }
+  }
 
   return updated;
 }

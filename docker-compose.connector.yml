@@ -37,5 +37,9 @@ services:
       # Telemetry and Polling Intervals
       - POLL_INTERVAL_MS=5000
       - HEARTBEAT_INTERVAL_MS=15000
+
+      # Live On-Premise Target Databases (Optional - provides direct query driver execution)
+      # - TARGET_POSTGRES_URL=postgresql://postgres:secret@postgres-db:5432/acme_production?sslmode=disable
+      # - TARGET_MYSQL_URL=mysql://root:secret@mysql-db:3306/acme_commerce
     extra_hosts:
       - "host.docker.internal:host-gateway"

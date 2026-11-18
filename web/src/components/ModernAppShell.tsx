@@ -21,6 +21,7 @@ import {
   Code2,
   Baby,
   FileCheck2,
+  Mail,
 } from 'lucide-react';
 
 interface SessionData {
@@ -314,6 +315,13 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                   active={pathname === '/org/connectors'}
                   icon={Layers}
                   label="Integrations"
+                />
+                <NavItem
+                  href="/org/notifications"
+                  active={pathname === '/org/notifications'}
+                  icon={Mail}
+                  label="Notifications"
+                  badge={<span className="bg-emerald-50 text-emerald-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-emerald-200">Sec. 12</span>}
                 />
                 <NavItem
                   href="/org/audit"

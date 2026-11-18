@@ -43,6 +43,10 @@ export default function RequestsManagementPage() {
   // Approval reason
   const [approvalReason, setApprovalReason] = useState('');
 
+  // DSAR Vault
+  const [isSealingVault, setIsSealingVault] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
   useEffect(() => {
     fetch('/api/v1/me')
       .then((r) => r.json())
@@ -188,6 +192,27 @@ export default function RequestsManagementPage() {
       }
     } catch {
       alert('Network error submitting approval request');
+    }
+  };
+
+  const handleSealDsarVault = async () => {
+    if (!selectedRequest) return;
+    setIsSealingVault(true);
+    try {
+      const res = await fetch(`/api/v1/requests/${selectedRequest.id}/dsar-vault`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (res.ok) {
+        await fetchRequests();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Failed to seal DSAR package');
+      }
+    } catch {
+      alert('Error communicating with DSAR vault engine');
+    } finally {
+      setIsSealingVault(false);
     }
   };
 
@@ -353,6 +378,19 @@ export default function RequestsManagementPage() {
                     <span>DPBI Dossier ↗</span>
                   </button>
 
+                  {/* DPDP Section 11: Encrypted DSAR Vault Button */}
+                  {selectedRequest.requestType === 'ACCESS' && (
+                    <button
+                      onClick={handleSealDsarVault}
+                      disabled={isSealingVault}
+                      className="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      title="Generate cryptographically signed Section 11 Personal Data Archive with 7-day expiring download token"
+                    >
+                      <Lock className="w-3.5 h-3.5 text-blue-600" />
+                      <span>{isSealingVault ? 'Sealing...' : 'Seal DSAR Vault'}</span>
+                    </button>
+                  )}
+
                   <span className="text-xs font-medium text-slate-500">Status:</span>
                   <select
                     value={selectedRequest.status}
@@ -368,6 +406,50 @@ export default function RequestsManagementPage() {
                   </select>
                 </div>
               </div>
+
+              {/* Section 11 DSAR Vault Info if generated */}
+              {(() => {
+                try {
+                  const meta = JSON.parse(selectedRequest.resolutionNotes || '{}');
+                  if (meta.dsarVault) {
+                    const vault = meta.dsarVault;
+                    const downloadUrl = `${window.location.origin}/api/v1/requests/${selectedRequest.id}/dsar-vault/download?token=${vault.token}`;
+                    return (
+                      <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5 font-bold text-blue-900">
+                            <Lock className="w-3.5 h-3.5 text-blue-600" />
+                            <span>Section 11 DSAR Vault Sealed & Active</span>
+                          </div>
+                          <span className="text-[10px] font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-bold">
+                            7-Day Token Active
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-600 font-mono truncate">
+                          SHA-256 Seal: {vault.sha256Seal}
+                        </div>
+                        <div className="flex items-center justify-between pt-1 border-t border-blue-200/60">
+                          <span className="text-[10px] text-slate-500">
+                            Expires: {new Date(vault.expiresAt).toLocaleDateString()}
+                          </span>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(downloadUrl);
+                              setCopiedLink(true);
+                              setTimeout(() => setCopiedLink(false), 2000);
+                            }}
+                            className="px-2.5 py-1 bg-white border border-blue-200 hover:bg-blue-50 rounded-lg text-blue-700 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            {copiedLink ? 'Copied!' : 'Copy 7-Day Download Link'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }
+                } catch {}
+                return null;
+              })()}
 
               {/* Section 14 Nominee Details Callout if present */}
               {(() => {

@@ -709,6 +709,63 @@ export default function TenantCitizenPortalPage({
                   </div>
                 </div>
 
+                {/* DPDP Section 11: Encrypted DSAR Data Export Vault */}
+                {(() => {
+                  let dsarVault: any = null;
+                  try {
+                    if (trackedRequest.resolutionNotes) {
+                      const parsed = JSON.parse(trackedRequest.resolutionNotes);
+                      if (parsed.dsarVault) dsarVault = parsed.dsarVault;
+                    }
+                  } catch {}
+
+                  if (!dsarVault) return null;
+
+                  return (
+                    <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 shadow-xs space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                          <div className="p-2.5 bg-blue-600 text-white rounded-xl shadow-xs">
+                            <Lock className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-sm font-bold text-slate-900">
+                                DPDP Section 11: Encrypted DSAR Personal Data Archive Ready
+                              </h4>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                Cryptographically Sealed
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-600 mt-0.5">
+                              Your verified personal data export across enterprise data stores has been synthesized and signed.
+                            </p>
+                          </div>
+                        </div>
+
+                        <a
+                          href={`/api/v1/requests/${trackedRequest.id}/dsar-vault/download?token=${dsarVault.token}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-sm transition whitespace-nowrap"
+                        >
+                          <FileText className="w-4 h-4" />
+                          Download Personal Data Dossier (.JSON)
+                        </a>
+                      </div>
+
+                      <div className="pt-2 border-t border-blue-200/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 font-mono">
+                        <div className="truncate max-w-md">
+                          <span className="font-semibold text-slate-700">SHA-256 Seal:</span> {dsarVault.sha256Seal}
+                        </div>
+                        <div className="text-amber-700 font-sans font-medium text-[11px]">
+                          ⏳ Expiring download link valid until: {new Date(dsarVault.expiresAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* Database Execution Tasks */}
                 {trackedRequest.tasks && trackedRequest.tasks.length > 0 && (
                   <div className="space-y-3">
