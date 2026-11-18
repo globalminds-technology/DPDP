@@ -142,7 +142,7 @@ export default function VendorsPage() {
               Data Fiduciary Strict Liability (DPDP Act Section 8)
             </div>
             <p className="text-blue-900/90 leading-relaxed">
-              Under Section 8(1) & 8(2), the Data Fiduciary is held legally liable for any breach or non-compliance by its Data Processors (Statutory penalty up to ₹250 Crores). 
+              Under Section 8(1) & 8(2), the Data Fiduciary is held legally liable for any breach or non-compliance by its Data Processors (Statutory penalty up to ₹250 Crores).
               Personal data may only be shared under an executed Data Processing Agreement (DPA) containing strict audit rights and data erasure obligations.
             </p>
           </div>
@@ -239,11 +239,10 @@ export default function VendorsPage() {
 
                       <td className="px-5 py-3.5">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            isCompliant
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isCompliant
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                               : 'bg-amber-50 text-amber-700 border border-amber-100'
-                          }`}
+                            }`}
                         >
                           <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                           <span>{v.dpaStatus}</span>
@@ -270,13 +269,12 @@ export default function VendorsPage() {
 
                       <td className="px-5 py-3.5">
                         <span
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                            v.riskTier === 'LOW'
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${v.riskTier === 'LOW'
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                               : v.riskTier === 'MEDIUM'
-                              ? 'bg-amber-50 text-amber-700 border border-amber-100'
-                              : 'bg-rose-50 text-rose-700 border border-rose-100'
-                          }`}
+                                ? 'bg-amber-50 text-amber-700 border border-amber-100'
+                                : 'bg-rose-50 text-rose-700 border border-rose-100'
+                            }`}
                         >
                           {v.riskTier} RISK
                         </span>

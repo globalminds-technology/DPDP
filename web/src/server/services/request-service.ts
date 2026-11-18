@@ -16,6 +16,9 @@ export async function createDataPrincipalRequest(data: {
   parentContact?: string;
   parentRelationship?: string;
   verificationMethod?: string;
+  nomineeName?: string;
+  nomineeContact?: string;
+  nomineeRelationship?: string;
 }) {
   const currentYear = new Date().getFullYear();
   const count = await prisma.dataPrincipalRequest.count({
@@ -28,20 +31,31 @@ export async function createDataPrincipalRequest(data: {
   const daysAllowed = data.priority === 'HIGH' ? 15 : 30;
   const dueAt = new Date(Date.now() + daysAllowed * 86400000);
 
-  const minorMetadata = data.isMinor
-    ? JSON.stringify({
-        isMinor: true,
-        parentName: data.parentName,
-        parentContact: data.parentContact,
-        parentRelationship: data.parentRelationship,
-        verificationMethod: data.verificationMethod || 'AADHAAR_OTP',
-        childProtectionFlags: {
-          behavioralTrackingBlocked: true,
-          targetedAdsBlocked: true,
-          wellbeingAssessed: true,
-        },
-      })
-    : null;
+  const meta: any = {};
+  if (data.isMinor) {
+    meta.isMinor = true;
+    meta.parentName = data.parentName;
+    meta.parentContact = data.parentContact;
+    meta.parentRelationship = data.parentRelationship;
+    meta.verificationMethod = data.verificationMethod || 'AADHAAR_OTP';
+    meta.childProtectionFlags = {
+      behavioralTrackingBlocked: true,
+      targetedAdsBlocked: true,
+      wellbeingAssessed: true,
+    };
+  }
+  if (data.nomineeName) {
+    meta.nominee = {
+      nomineeName: data.nomineeName,
+      nomineeContact: data.nomineeContact,
+      nomineeRelationship: data.nomineeRelationship || 'SPOUSE',
+      statutoryBasis: 'DPDP_ACT_SECTION_14',
+      scope: 'INCAPACITY_AND_DEATH',
+      registeredAt: new Date().toISOString(),
+    };
+  }
+
+  const resolutionNotes = Object.keys(meta).length > 0 ? JSON.stringify(meta) : null;
 
   const request = await prisma.dataPrincipalRequest.create({
     data: {
@@ -54,7 +68,7 @@ export async function createDataPrincipalRequest(data: {
       priority: data.priority || 'MEDIUM',
       status: 'INTAKE',
       identityVerificationStatus: data.isMinor ? 'PENDING_PARENTAL_VERIFICATION' : 'UNVERIFIED',
-      resolutionNotes: minorMetadata,
+      resolutionNotes,
       dueAt,
     },
   });

@@ -67,6 +67,11 @@ export default function TenantCitizenPortalPage({
   const [verificationMethod, setVerificationMethod] = useState('AADHAAR_OTP');
   const [parentConfirmed, setParentConfirmed] = useState(false);
 
+  // Section 14 Nominee State
+  const [nomineeName, setNomineeName] = useState('');
+  const [nomineeRelationship, setNomineeRelationship] = useState('SPOUSE');
+  const [nomineeContact, setNomineeContact] = useState('');
+
   // Tracking State
   const [searchRef, setSearchRef] = useState('');
   const [trackedRequest, setTrackedRequest] = useState<any>(null);
@@ -110,6 +115,12 @@ export default function TenantCitizenPortalPage({
       return;
     }
 
+    if (requestType === 'NOMINATION' && (!nomineeName.trim() || !nomineeContact.trim())) {
+      setSubmitError('DPDP Section 14 Mandate: Please provide full legal name and contact details for the designated nominee.');
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const res = await fetch('/api/v1/requests', {
         method: 'POST',
@@ -128,6 +139,9 @@ export default function TenantCitizenPortalPage({
           parentContact: isMinor ? parentContact : undefined,
           parentRelationship: isMinor ? parentRelationship : undefined,
           verificationMethod: isMinor ? verificationMethod : undefined,
+          nomineeName: requestType === 'NOMINATION' ? nomineeName : undefined,
+          nomineeContact: requestType === 'NOMINATION' ? nomineeContact : undefined,
+          nomineeRelationship: requestType === 'NOMINATION' ? nomineeRelationship : undefined,
         }),
       });
 
@@ -142,6 +156,8 @@ export default function TenantCitizenPortalPage({
         setParentName('');
         setParentContact('');
         setParentConfirmed(false);
+        setNomineeName('');
+        setNomineeContact('');
       } else {
         setSubmitError(data.error || 'Failed to submit privacy request.');
       }
@@ -420,6 +436,72 @@ export default function TenantCitizenPortalPage({
                     className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
+
+                {/* DPDP Section 14: Data Principal Nominee Card */}
+                {requestType === 'NOMINATION' && (
+                  <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-3 animate-in fade-in duration-200">
+                    <div className="flex items-center gap-2">
+                      <span className="p-1 bg-purple-100 text-purple-700 rounded-lg">
+                        <Users className="w-4 h-4" />
+                      </span>
+                      <div>
+                        <span className="text-xs font-bold text-purple-900 block">
+                          DPDP Section 14: Statutory Right of Nomination
+                        </span>
+                        <span className="text-[11px] text-purple-900/80">
+                          Designate a representative who shall exercise your privacy rights in the event of death or incapacity.
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Nominee Full Legal Name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={nomineeName}
+                          onChange={(e) => setNomineeName(e.target.value)}
+                          placeholder="e.g. Ananya Sundaram"
+                          className="w-full px-3 py-2 bg-white border border-purple-300 rounded-xl text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Relationship to You *
+                        </label>
+                        <select
+                          value={nomineeRelationship}
+                          onChange={(e) => setNomineeRelationship(e.target.value)}
+                          className="w-full px-3 py-2 bg-white border border-purple-300 rounded-xl text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none font-medium text-slate-800"
+                        >
+                          <option value="SPOUSE">Spouse</option>
+                          <option value="SON_DAUGHTER">Son / Daughter</option>
+                          <option value="PARENT">Father / Mother</option>
+                          <option value="SIBLING">Brother / Sister</option>
+                          <option value="LEGAL_HEIR">Designated Legal Heir / Attorney</option>
+                        </select>
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          Nominee Contact (Email & Mobile) *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={nomineeContact}
+                          onChange={(e) => setNomineeContact(e.target.value)}
+                          placeholder="e.g. ananya@sample.com · +91 98111 22233"
+                          className="w-full px-3 py-2 bg-white border border-purple-300 rounded-xl text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* DPDP Section 9: Minor & Verifiable Parental Consent Section */}
                 <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">

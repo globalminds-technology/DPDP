@@ -108,6 +108,9 @@ export async function POST(req: NextRequest) {
     parentContact: body.parentContact,
     parentRelationship: body.parentRelationship,
     verificationMethod: body.verificationMethod,
+    nomineeName: body.nomineeName,
+    nomineeContact: body.nomineeContact,
+    nomineeRelationship: body.nomineeRelationship,
   });
 
   return NextResponse.json({ request: created }, { status: 201 });

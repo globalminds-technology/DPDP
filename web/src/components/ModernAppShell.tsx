@@ -20,6 +20,7 @@ import {
   Building,
   Code2,
   Baby,
+  FileCheck2,
 } from 'lucide-react';
 
 interface SessionData {
@@ -285,6 +286,13 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                   icon={Building}
                   label="Vendor risk"
                   badge={<span className="bg-blue-50 text-blue-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-blue-200">Sec. 8</span>}
+                />
+                <NavItem
+                  href="/org/dpia"
+                  active={pathname === '/org/dpia'}
+                  icon={FileCheck2}
+                  label="DPIA assessments"
+                  badge={<span className="bg-purple-50 text-purple-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-purple-200">Sec. 10</span>}
                 />
                 <NavItem
                   href="/org/reports"

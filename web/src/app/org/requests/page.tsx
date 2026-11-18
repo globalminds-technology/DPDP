@@ -343,6 +343,15 @@ export default function RequestsManagementPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => window.open(`/api/v1/requests/${selectedRequest.id}/dpbi-dossier`, '_blank')}
+                    className="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                    title="Export official regulatory complaint schedule formatted for Data Protection Board of India"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-purple-600" />
+                    <span>DPBI Dossier ↗</span>
+                  </button>
+
                   <span className="text-xs font-medium text-slate-500">Status:</span>
                   <select
                     value={selectedRequest.status}
@@ -358,6 +367,27 @@ export default function RequestsManagementPage() {
                   </select>
                 </div>
               </div>
+
+              {/* Section 14 Nominee Details Callout if present */}
+              {(() => {
+                try {
+                  const meta = JSON.parse(selectedRequest.resolutionNotes || '{}');
+                  if (meta.nominee) {
+                    return (
+                      <div className="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 text-xs space-y-1">
+                        <div className="flex items-center gap-1.5 font-bold text-purple-900">
+                          <Users className="w-3.5 h-3.5 text-purple-600" />
+                          <span>DPDP Section 14 Designated Nominee:</span>
+                        </div>
+                        <p className="text-purple-950 leading-relaxed pl-5 font-medium">
+                          <strong>{meta.nominee.nomineeName}</strong> ({meta.nominee.nomineeRelationship}) · Contact: {meta.nominee.nomineeContact}
+                        </p>
+                      </div>
+                    );
+                  }
+                } catch {}
+                return null;
+              })()}
 
               {/* Requester Message / Notes Callout */}
               {selectedRequest.communications?.some((c: any) => c.direction === 'INBOUND') && (
