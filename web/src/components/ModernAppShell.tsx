@@ -280,6 +280,13 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                   badge={<span className="bg-amber-50 text-amber-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-amber-200">Sec. 9</span>}
                 />
                 <NavItem
+                  href="/org/vendors"
+                  active={pathname === '/org/vendors'}
+                  icon={Building}
+                  label="Vendor risk"
+                  badge={<span className="bg-blue-50 text-blue-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-blue-200">Sec. 8</span>}
+                />
+                <NavItem
                   href="/org/reports"
                   active={pathname === '/org/reports'}
                   icon={Activity}
