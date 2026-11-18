@@ -18,6 +18,7 @@ import {
   ExternalLink,
   LogOut,
   Building,
+  Code2,
 } from 'lucide-react';
 
 interface SessionData {
@@ -233,6 +234,13 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                   icon={ShieldCheck}
                   label="Consents"
                   badge={<span className="bg-blue-50 text-blue-600 font-semibold text-[11px] px-2 py-0.5 rounded-full">Live</span>}
+                />
+                <NavItem
+                  href="/org/consent-banner"
+                  active={pathname === '/org/consent-banner'}
+                  icon={Code2}
+                  label="Web Consent Banner"
+                  badge={<span className="bg-emerald-50 text-emerald-600 font-semibold text-[10px] px-2 py-0.5 rounded-full border border-emerald-100">SDK</span>}
                 />
               </div>
             </div>
