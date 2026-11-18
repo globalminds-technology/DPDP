@@ -22,6 +22,7 @@ import {
   Database,
   Check,
   Globe,
+  Users,
 } from 'lucide-react';
 
 interface OrgData {

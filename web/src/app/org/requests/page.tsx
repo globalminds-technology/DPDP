@@ -19,6 +19,7 @@ import {
   Plus,
   X,
   ExternalLink,
+  Users,
 } from 'lucide-react';
 
 export default function RequestsManagementPage() {
