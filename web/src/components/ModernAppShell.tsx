@@ -19,6 +19,7 @@ import {
   LogOut,
   Building,
   Code2,
+  Baby,
 } from 'lucide-react';
 
 interface SessionData {
@@ -270,6 +271,13 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                   active={pathname === '/org/incidents'}
                   icon={AlertTriangle}
                   label="Breach management"
+                />
+                <NavItem
+                  href="/org/children-data"
+                  active={pathname === '/org/children-data'}
+                  icon={Baby}
+                  label="Children's data"
+                  badge={<span className="bg-amber-50 text-amber-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-amber-200">Sec. 9</span>}
                 />
                 <NavItem
                   href="/org/reports"

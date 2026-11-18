@@ -11,6 +11,11 @@ export async function createDataPrincipalRequest(data: {
   channel?: string;
   notes?: string;
   actorId?: string;
+  isMinor?: boolean;
+  parentName?: string;
+  parentContact?: string;
+  parentRelationship?: string;
+  verificationMethod?: string;
 }) {
   const currentYear = new Date().getFullYear();
   const count = await prisma.dataPrincipalRequest.count({
@@ -23,6 +28,21 @@ export async function createDataPrincipalRequest(data: {
   const daysAllowed = data.priority === 'HIGH' ? 15 : 30;
   const dueAt = new Date(Date.now() + daysAllowed * 86400000);
 
+  const minorMetadata = data.isMinor
+    ? JSON.stringify({
+        isMinor: true,
+        parentName: data.parentName,
+        parentContact: data.parentContact,
+        parentRelationship: data.parentRelationship,
+        verificationMethod: data.verificationMethod || 'AADHAAR_OTP',
+        childProtectionFlags: {
+          behavioralTrackingBlocked: true,
+          targetedAdsBlocked: true,
+          wellbeingAssessed: true,
+        },
+      })
+    : null;
+
   const request = await prisma.dataPrincipalRequest.create({
     data: {
       organizationId: data.organizationId,
@@ -33,7 +53,8 @@ export async function createDataPrincipalRequest(data: {
       requestType: data.requestType,
       priority: data.priority || 'MEDIUM',
       status: 'INTAKE',
-      identityVerificationStatus: 'UNVERIFIED',
+      identityVerificationStatus: data.isMinor ? 'PENDING_PARENTAL_VERIFICATION' : 'UNVERIFIED',
+      resolutionNotes: minorMetadata,
       dueAt,
     },
   });

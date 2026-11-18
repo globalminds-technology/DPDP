@@ -103,6 +103,11 @@ export async function POST(req: NextRequest) {
     priority: body.priority || 'MEDIUM',
     notes: body.notes,
     actorId: session?.userId,
+    isMinor: body.isMinor,
+    parentName: body.parentName,
+    parentContact: body.parentContact,
+    parentRelationship: body.parentRelationship,
+    verificationMethod: body.verificationMethod,
   });
 
   return NextResponse.json({ request: created }, { status: 201 });

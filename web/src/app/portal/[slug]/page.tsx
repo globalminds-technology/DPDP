@@ -59,6 +59,14 @@ export default function TenantCitizenPortalPage({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Section 9 Minor / Parental Consent State
+  const [isMinor, setIsMinor] = useState(false);
+  const [parentName, setParentName] = useState('');
+  const [parentContact, setParentContact] = useState('');
+  const [parentRelationship, setParentRelationship] = useState('FATHER');
+  const [verificationMethod, setVerificationMethod] = useState('AADHAAR_OTP');
+  const [parentConfirmed, setParentConfirmed] = useState(false);
+
   // Tracking State
   const [searchRef, setSearchRef] = useState('');
   const [trackedRequest, setTrackedRequest] = useState<any>(null);
@@ -96,6 +104,12 @@ export default function TenantCitizenPortalPage({
     setIsSubmitting(true);
     setSubmitError(null);
 
+    if (isMinor && (!parentName.trim() || !parentContact.trim() || !parentConfirmed)) {
+      setSubmitError('DPDP Section 9 Mandate: Please complete lawful parent/guardian details and confirm declaration.');
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const res = await fetch('/api/v1/requests', {
         method: 'POST',
@@ -109,6 +123,11 @@ export default function TenantCitizenPortalPage({
           requestType,
           priority,
           notes,
+          isMinor,
+          parentName: isMinor ? parentName : undefined,
+          parentContact: isMinor ? parentContact : undefined,
+          parentRelationship: isMinor ? parentRelationship : undefined,
+          verificationMethod: isMinor ? verificationMethod : undefined,
         }),
       });
 
@@ -119,6 +138,10 @@ export default function TenantCitizenPortalPage({
         setEmail('');
         setPhone('');
         setNotes('');
+        setIsMinor(false);
+        setParentName('');
+        setParentContact('');
+        setParentConfirmed(false);
       } else {
         setSubmitError(data.error || 'Failed to submit privacy request.');
       }
@@ -396,6 +419,105 @@ export default function TenantCitizenPortalPage({
                     placeholder="Provide any specific account IDs, customer numbers, or context to help identify your records..."
                     className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
+                </div>
+
+                {/* DPDP Section 9: Minor & Verifiable Parental Consent Section */}
+                <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      id="isMinorCheckbox"
+                      checked={isMinor}
+                      onChange={(e) => setIsMinor(e.target.checked)}
+                      className="mt-1 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500 cursor-pointer"
+                    />
+                    <label htmlFor="isMinorCheckbox" className="text-xs text-slate-800 cursor-pointer">
+                      <span className="font-bold text-amber-900 block">
+                        Is this request submitted on behalf of a minor (under 18 years) or person under legal guardianship?
+                      </span>
+                      <span className="text-[11px] text-amber-800/80 mt-0.5 block">
+                        Under Section 9 of the DPDP Act 2023, personal data of children requires verifiable parental/guardian consent.
+                      </span>
+                    </label>
+                  </div>
+
+                  {isMinor && (
+                    <div className="pt-3 border-t border-amber-200/60 space-y-3 animate-in fade-in duration-200">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Lawful Parent / Guardian Full Name *
+                          </label>
+                          <input
+                            type="text"
+                            required={isMinor}
+                            value={parentName}
+                            onChange={(e) => setParentName(e.target.value)}
+                            placeholder="e.g. Vikram Sharma"
+                            className="w-full px-3 py-2 bg-white border border-amber-300/80 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Relationship to Minor *
+                          </label>
+                          <select
+                            value={parentRelationship}
+                            onChange={(e) => setParentRelationship(e.target.value)}
+                            className="w-full px-3 py-2 bg-white border border-amber-300/80 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none font-medium text-slate-800"
+                          >
+                            <option value="FATHER">Father</option>
+                            <option value="MOTHER">Mother</option>
+                            <option value="LEGAL_GUARDIAN">Court-Appointed Legal Guardian</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Parent Contact (Email or Mobile) *
+                          </label>
+                          <input
+                            type="text"
+                            required={isMinor}
+                            value={parentContact}
+                            onChange={(e) => setParentContact(e.target.value)}
+                            placeholder="e.g. parent@example.com or +91 98200..."
+                            className="w-full px-3 py-2 bg-white border border-amber-300/80 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            Verifiable Consent Method *
+                          </label>
+                          <select
+                            value={verificationMethod}
+                            onChange={(e) => setVerificationMethod(e.target.value)}
+                            className="w-full px-3 py-2 bg-white border border-amber-300/80 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none font-medium text-slate-800"
+                          >
+                            <option value="AADHAAR_OTP">Aadhaar e-KYC / OTP (Simulated)</option>
+                            <option value="DIGILOCKER">DigiLocker Document Attestation</option>
+                            <option value="SELF_DECLARATION">Govt ID Proof & Signed Legal Declaration</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-2 pt-1">
+                        <input
+                          type="checkbox"
+                          id="parentConfirm"
+                          required={isMinor}
+                          checked={parentConfirmed}
+                          onChange={(e) => setParentConfirmed(e.target.checked)}
+                          className="mt-0.5 w-3.5 h-3.5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500 cursor-pointer"
+                        />
+                        <label htmlFor="parentConfirm" className="text-[11px] text-amber-950 leading-relaxed cursor-pointer font-medium">
+                          I solemnly declare under penalty of law that I am the biological parent or legally appointed guardian of the minor Data Principal, and I grant verifiable consent for processing in compliance with Section 9 of the DPDP Act 2023.
+                        </label>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs text-slate-600 flex items-start space-x-3">
