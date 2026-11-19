@@ -20,6 +20,9 @@ import {
   X,
   ExternalLink,
   Users,
+  Database,
+  Zap,
+  Terminal,
 } from 'lucide-react';
 
 export default function RequestsManagementPage() {
@@ -46,6 +49,27 @@ export default function RequestsManagementPage() {
   // DSAR Vault
   const [isSealingVault, setIsSealingVault] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  // Direct Citizen Connector Dispatch
+  const [requestJobs, setRequestJobs] = useState<any[]>([]);
+  const [isDispatchingJob, setIsDispatchingJob] = useState(false);
+  const [dispatchMessage, setDispatchMessage] = useState<string | null>(null);
+
+  const fetchRequestJobs = async (reqId: string) => {
+    try {
+      const res = await fetch(`/api/v1/requests/${reqId}/connector-dispatch`);
+      if (res.ok) {
+        const data = await res.json();
+        setRequestJobs(data.jobs || []);
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    if (selectedRequest?.id) {
+      fetchRequestJobs(selectedRequest.id);
+    }
+  }, [selectedRequest?.id]);
 
   useEffect(() => {
     fetch('/api/v1/me')
@@ -213,6 +237,42 @@ export default function RequestsManagementPage() {
       alert('Error communicating with DSAR vault engine');
     } finally {
       setIsSealingVault(false);
+    }
+  };
+
+  const handleDispatchConnector = async (jobType: 'READ_ONLY_SEARCH' | 'APPROVAL_GATED_ERASURE') => {
+    if (!selectedRequest) return;
+    setIsDispatchingJob(true);
+    setDispatchMessage(null);
+    try {
+      const res = await fetch(`/api/v1/requests/${selectedRequest.id}/connector-dispatch`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jobType }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setDispatchMessage(`Dispatched to on-premise node '${data.connectorName}' targeting ${selectedRequest.requesterEmail}! Polling database execution...`);
+        await fetchRequests();
+        await fetchRequestJobs(selectedRequest.id);
+
+        let count = 0;
+        const poller = setInterval(async () => {
+          count++;
+          await fetchRequestJobs(selectedRequest.id);
+          await fetchRequests();
+          if (count >= 4) {
+            clearInterval(poller);
+            setDispatchMessage(null);
+          }
+        }, 2000);
+      } else {
+        alert(data.message || data.error || 'Failed to dispatch connector job');
+      }
+    } catch {
+      alert('Network error dispatching connector job');
+    } finally {
+      setIsDispatchingJob(false);
     }
   };
 
@@ -594,6 +654,105 @@ export default function RequestsManagementPage() {
                     >
                       Request Approval
                     </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Direct On-Premise Data Connector Execution */}
+              <div className="p-4 rounded-xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/60 to-blue-50/40 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-950">
+                    <Database className="w-4 h-4 text-indigo-600" />
+                    <span>On-Premise Data Connector Execution</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Node Active
+                  </span>
+                </div>
+
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  Directly dispatch allowlisted discovery, search, or erasure jobs targeting{' '}
+                  <strong className="text-slate-900 font-mono">{selectedRequest.requesterEmail}</strong> across internal customer databases.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    onClick={() => handleDispatchConnector('READ_ONLY_SEARCH')}
+                    disabled={isDispatchingJob}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-xs transition disabled:opacity-50 cursor-pointer"
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                    <span>{isDispatchingJob ? 'Dispatching...' : 'Scan Database Records'}</span>
+                  </button>
+
+                  <button
+                    onClick={() => handleDispatchConnector('APPROVAL_GATED_ERASURE')}
+                    disabled={isDispatchingJob || selectedRequest.identityVerificationStatus !== 'VERIFIED'}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer ${
+                      selectedRequest.identityVerificationStatus === 'VERIFIED'
+                        ? 'bg-rose-600 hover:bg-rose-500 text-white'
+                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                    }`}
+                    title={
+                      selectedRequest.identityVerificationStatus !== 'VERIFIED'
+                        ? 'Identity must be marked VERIFIED before executing database erasure'
+                        : 'Dispatch live deletion / anonymization to customer database'
+                    }
+                  >
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>Execute Database Erasure</span>
+                  </button>
+                </div>
+
+                {dispatchMessage && (
+                  <div className="p-2.5 rounded-xl bg-blue-100/70 border border-blue-200 text-blue-900 text-[11px] flex items-center gap-2">
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin flex-shrink-0 text-blue-700" />
+                    <span>{dispatchMessage}</span>
+                  </div>
+                )}
+
+                {/* Real-time Connector Execution History for this Citizen */}
+                {requestJobs.length > 0 && (
+                  <div className="pt-2 border-t border-indigo-100 space-y-2">
+                    <div className="text-[10px] font-bold text-indigo-900 uppercase tracking-wider">
+                      Recent Database Executions for this Citizen:
+                    </div>
+                    {requestJobs.map((j) => (
+                      <div
+                        key={j.id}
+                        className="p-2.5 rounded-lg bg-white border border-indigo-100/80 text-[11px] space-y-1 shadow-2xs"
+                      >
+                        <div className="flex items-center justify-between font-mono">
+                          <span className="font-bold text-slate-900 flex items-center gap-1">
+                            <Terminal className="w-3 h-3 text-slate-500" />
+                            {j.jobType}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                              j.status === 'COMPLETED'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : j.status === 'PENDING'
+                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {j.status}
+                          </span>
+                        </div>
+                        <div className="text-slate-600 text-[11px]">
+                          <strong>Target System:</strong> {j.dataSourceName} &bull; <strong>Node:</strong> {j.connectorName}
+                        </div>
+                        {j.resultMetadata && (
+                          <div className="text-emerald-800 bg-emerald-50/80 p-1.5 rounded border border-emerald-100 text-[10px] font-mono">
+                            {j.resultMetadata.note ||
+                              (j.resultMetadata.records
+                                ? `${j.resultMetadata.matchCount || j.resultMetadata.records.length} records found`
+                                : JSON.stringify(j.resultMetadata))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
