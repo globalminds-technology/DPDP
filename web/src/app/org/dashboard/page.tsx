@@ -15,7 +15,6 @@ import {
   TrendingUp,
   RefreshCw,
   Sparkles,
-  ExternalLink,
 } from 'lucide-react';
 
 export default function OrgDashboardPage() {
@@ -292,17 +291,6 @@ export default function OrgDashboardPage() {
                 <p className="text-slate-500 text-[11px]">Every event linked with SHA-256 parent hash.</p>
               </div>
             </div>
-          </div>
-
-          <div className="pt-2 border-t border-slate-100">
-            <Link
-              href={`/portal/${orgSlug}`}
-              target="_blank"
-              className="w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-blue-50 hover:text-blue-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors border border-slate-200/70 cursor-pointer"
-            >
-              <span>Test Public Citizen Intake Portal</span>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-            </Link>
           </div>
         </div>
       </div>

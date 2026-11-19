@@ -308,14 +308,6 @@ export default function RequestsManagementPage() {
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Sync</span>
           </button>
-          <a
-            href={`/portal/${orgSlug}`}
-            target="_blank"
-            className="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm flex items-center gap-2 transition-colors cursor-pointer"
-          >
-            <span>Citizen Portal Intake</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
         </div>
       </div>
 
