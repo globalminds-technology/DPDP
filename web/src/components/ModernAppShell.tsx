@@ -222,21 +222,15 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                 <NavItem
                   href="/org/notices"
                   active={pathname === '/org/notices'}
-                  icon={Bell}
-                  label="Notices"
+                  icon={ShieldCheck}
+                  label="Notices & consents"
+                  badge={<span className="bg-blue-50 text-blue-600 font-semibold text-[11px] px-2 py-0.5 rounded-full">Live</span>}
                 />
                 <NavItem
                   href="/org/inventory"
                   active={pathname === '/org/inventory'}
                   icon={FileText}
                   label="Purposes"
-                />
-                <NavItem
-                  href="/org/notices"
-                  active={pathname === '/org/notices' && pathname.includes('consent')}
-                  icon={ShieldCheck}
-                  label="Consents"
-                  badge={<span className="bg-blue-50 text-blue-600 font-semibold text-[11px] px-2 py-0.5 rounded-full">Live</span>}
                 />
                 <NavItem
                   href="/org/consent-banner"
@@ -258,15 +252,8 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                   href="/org/requests"
                   active={pathname === '/org/requests'}
                   icon={Users}
-                  label="Rights requests"
+                  label="Rights & grievances"
                   badge={<span className="text-slate-400 text-xs font-medium group-hover:text-blue-600">12</span>}
-                />
-                <NavItem
-                  href="/org/requests"
-                  active={false}
-                  icon={MessageSquare}
-                  label="Grievances"
-                  badge={<span className="text-slate-400 text-xs font-medium group-hover:text-blue-600">3</span>}
                 />
                 <NavItem
                   href="/org/incidents"
