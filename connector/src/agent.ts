@@ -1,6 +1,8 @@
 import { config } from './config';
 import { HrmsAdapter } from './adapters/hrms-adapter';
 import { CrmAdapter } from './adapters/crm-adapter';
+import { PostgresAdapter } from './adapters/postgres-adapter';
+import { MysqlAdapter } from './adapters/mysql-adapter';
 
 export class ConnectorAgent {
   private isRunning = false;
@@ -37,14 +39,19 @@ export class ConnectorAgent {
     console.log('[Connector] Agent stopped gracefully.');
   }
 
+  private get authHeaders(): Record<string, string> {
+    return {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${config.machineToken}`,
+      'x-connector-token': config.machineToken,
+    };
+  }
+
   async sendHeartbeat() {
     try {
       const res = await fetch(`${config.saasBaseUrl}/api/v1/connectors/heartbeat`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.machineToken}`,
-        },
+        headers: this.authHeaders,
         body: JSON.stringify({ version: config.version }),
       });
 
@@ -52,7 +59,7 @@ export class ConnectorAgent {
         const text = await res.text();
         console.warn(`[Connector] Heartbeat rejected (${res.status}): ${text}`);
       } else {
-        console.log(`[Connector] Heartbeat OK at ${new Date().toLocaleTimeString()}`);
+        console.log(`[Connector] Heartbeat OK at ${new Date().toLocaleTimeString()} (Status: 200 ACTIVE)`);
       }
     } catch (err: any) {
       console.warn(`[Connector] Heartbeat failed (SaaS offline or network issue): ${err.message}`);
@@ -63,10 +70,7 @@ export class ConnectorAgent {
     try {
       const res = await fetch(`${config.saasBaseUrl}/api/v1/connectors/jobs/poll`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.machineToken}`,
-        },
+        headers: this.authHeaders,
       });
 
       if (!res.ok) {
@@ -87,7 +91,6 @@ export class ConnectorAgent {
       }
     } catch (err: any) {
       // Quietly log polling error without crashing
-      // console.debug(`[Connector] Poll check: ${err.message}`);
     }
   }
 
@@ -116,10 +119,7 @@ export class ConnectorAgent {
     try {
       const claimRes = await fetch(`${config.saasBaseUrl}/api/v1/connectors/jobs/${job.jobId}/claim`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.machineToken}`,
-        },
+        headers: this.authHeaders,
       });
 
       if (!claimRes.ok) {
@@ -136,22 +136,35 @@ export class ConnectorAgent {
     let status: 'COMPLETED' | 'FAILED' = 'COMPLETED';
 
     try {
+      const srcType = (job.dataSource.sourceType || '').toUpperCase();
+      const srcName = (job.dataSource.name || '').toLowerCase();
+      const isPostgres = srcType === 'POSTGRESQL' || srcName.includes('postgres') || (srcType === 'DATABASE' && !srcName.includes('mysql'));
+      const isMysql = srcType === 'MYSQL' || srcName.includes('mysql');
+
       if (job.jobType === 'DISCOVERY') {
-        if (job.dataSource.sourceType === 'HR_SYSTEM') {
+        if (isPostgres) {
+          resultMetadata = await PostgresAdapter.discoverSchema();
+        } else if (isMysql) {
+          resultMetadata = await MysqlAdapter.discoverSchema();
+        } else if (srcType === 'HR_SYSTEM') {
           resultMetadata = await HrmsAdapter.discoverSchema();
-        } else if (job.dataSource.sourceType === 'CRM') {
+        } else if (srcType === 'CRM') {
           resultMetadata = await CrmAdapter.discoverSchema();
         } else {
-          resultMetadata = { info: 'Generic database catalog discovered', tables: ['invoices', 'gstin'] };
+          resultMetadata = await PostgresAdapter.discoverSchema();
         }
       } else if (job.jobType === 'READ_ONLY_SEARCH') {
         const query = job.scopeDescriptor?.queryTarget || '';
-        if (job.dataSource.sourceType === 'HR_SYSTEM') {
+        if (isPostgres) {
+          resultMetadata = await PostgresAdapter.searchRecords(query);
+        } else if (isMysql) {
+          resultMetadata = await MysqlAdapter.searchRecords(query);
+        } else if (srcType === 'HR_SYSTEM') {
           resultMetadata = await HrmsAdapter.searchRecords(query);
-        } else if (job.dataSource.sourceType === 'CRM') {
+        } else if (srcType === 'CRM') {
           resultMetadata = await CrmAdapter.searchRecords(query);
         } else {
-          resultMetadata = { matchCount: 0, records: [] };
+          resultMetadata = await PostgresAdapter.searchRecords(query);
         }
       } else if (job.jobType === 'DRY_RUN') {
         resultMetadata = {
@@ -160,10 +173,23 @@ export class ConnectorAgent {
           candidatesIdentified: 1,
           safetyChecksPassed: true,
           destructiveActionsTaken: false,
+          targetEngine: isPostgres ? 'PostgreSQL' : isMysql ? 'MySQL' : 'Default Adapter',
         };
       } else if (job.jobType === 'APPROVAL_GATED_ERASURE') {
         const targetId = job.scopeDescriptor?.targetId || 'CRM-C-802';
-        resultMetadata = await CrmAdapter.executeErasure(targetId);
+        const table = job.scopeDescriptor?.table;
+        const idColumn = job.scopeDescriptor?.idColumn;
+        const maskOnly = job.scopeDescriptor?.maskOnly !== false;
+
+        if (isPostgres) {
+          resultMetadata = await PostgresAdapter.executeErasure(targetId, { table, idColumn, maskOnly });
+        } else if (isMysql) {
+          resultMetadata = await MysqlAdapter.executeErasure(targetId, { table, idColumn, maskOnly });
+        } else if (srcType === 'CRM') {
+          resultMetadata = await CrmAdapter.executeErasure(targetId);
+        } else {
+          resultMetadata = await PostgresAdapter.executeErasure(targetId, { table, idColumn, maskOnly });
+        }
       }
     } catch (execErr: any) {
       console.error(`[Connector] Job execution error: ${execErr.message}`);
@@ -179,10 +205,7 @@ export class ConnectorAgent {
     try {
       const res = await fetch(`${config.saasBaseUrl}/api/v1/connectors/jobs/${jobId}/result`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.machineToken}`,
-        },
+        headers: this.authHeaders,
         body: JSON.stringify({
           status,
           resultMetadata: metadata,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { switchUserSession } from '@/server/auth/session';
+import { switchUserSession, createSessionToken } from '@/server/auth/session';
 import { logAuditEvent } from '@/server/audit/audit-service';
 
 export async function POST(req: NextRequest) {
@@ -26,8 +26,19 @@ export async function POST(req: NextRequest) {
       metadata: { newRole: session.role },
     });
 
-    return NextResponse.json({ success: true, session });
+    const token = await createSessionToken(session);
+    const response = NextResponse.json({ success: true, session });
+    response.cookies.set('dpdp_session_token', token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24,
+    });
+
+    return response;
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
+

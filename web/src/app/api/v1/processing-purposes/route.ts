@@ -56,3 +56,4 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ purpose }, { status: 201 });
 }
+

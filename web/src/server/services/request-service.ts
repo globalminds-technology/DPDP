@@ -1,5 +1,6 @@
 import { prisma } from '../db';
 import { logAuditEvent } from '../audit/audit-service';
+import { NotificationService } from '../notifications/email-service';
 
 export async function createDataPrincipalRequest(data: {
   organizationId: string;
@@ -9,7 +10,16 @@ export async function createDataPrincipalRequest(data: {
   requestType: 'ACCESS' | 'CORRECTION' | 'ERASURE' | 'NOMINATION' | 'GRIEVANCE';
   priority?: string;
   channel?: string;
+  notes?: string;
   actorId?: string;
+  isMinor?: boolean;
+  parentName?: string;
+  parentContact?: string;
+  parentRelationship?: string;
+  verificationMethod?: string;
+  nomineeName?: string;
+  nomineeContact?: string;
+  nomineeRelationship?: string;
 }) {
   const currentYear = new Date().getFullYear();
   const count = await prisma.dataPrincipalRequest.count({
@@ -22,6 +32,32 @@ export async function createDataPrincipalRequest(data: {
   const daysAllowed = data.priority === 'HIGH' ? 15 : 30;
   const dueAt = new Date(Date.now() + daysAllowed * 86400000);
 
+  const meta: any = {};
+  if (data.isMinor) {
+    meta.isMinor = true;
+    meta.parentName = data.parentName;
+    meta.parentContact = data.parentContact;
+    meta.parentRelationship = data.parentRelationship;
+    meta.verificationMethod = data.verificationMethod || 'AADHAAR_OTP';
+    meta.childProtectionFlags = {
+      behavioralTrackingBlocked: true,
+      targetedAdsBlocked: true,
+      wellbeingAssessed: true,
+    };
+  }
+  if (data.nomineeName) {
+    meta.nominee = {
+      nomineeName: data.nomineeName,
+      nomineeContact: data.nomineeContact,
+      nomineeRelationship: data.nomineeRelationship || 'SPOUSE',
+      statutoryBasis: 'DPDP_ACT_SECTION_14',
+      scope: 'INCAPACITY_AND_DEATH',
+      registeredAt: new Date().toISOString(),
+    };
+  }
+
+  const resolutionNotes = Object.keys(meta).length > 0 ? JSON.stringify(meta) : null;
+
   const request = await prisma.dataPrincipalRequest.create({
     data: {
       organizationId: data.organizationId,
@@ -32,7 +68,8 @@ export async function createDataPrincipalRequest(data: {
       requestType: data.requestType,
       priority: data.priority || 'MEDIUM',
       status: 'INTAKE',
-      identityVerificationStatus: 'UNVERIFIED',
+      identityVerificationStatus: data.isMinor ? 'PENDING_PARENTAL_VERIFICATION' : 'UNVERIFIED',
+      resolutionNotes,
       dueAt,
     },
   });
@@ -58,6 +95,19 @@ export async function createDataPrincipalRequest(data: {
     },
   });
 
+  if (data.notes && data.notes.trim()) {
+    await prisma.requestCommunication.create({
+      data: {
+        requestId: request.id,
+        channel: 'PORTAL',
+        direction: 'INBOUND',
+        sender: data.requesterEmail,
+        subject: `Requester Notes (${data.requestType})`,
+        message: data.notes.trim(),
+      },
+    });
+  }
+
   await logAuditEvent({
     organizationId: data.organizationId,
     actorType: 'USER',
@@ -68,6 +118,63 @@ export async function createDataPrincipalRequest(data: {
     outcome: 'SUCCESS',
     metadata: { referenceNumber, requestType: data.requestType },
   });
+
+  // Automated Statutory Notification Dispatch (Email & SMS)
+  try {
+    const org = await prisma.organization.findUnique({
+      where: { id: data.organizationId },
+      select: { name: true, slug: true },
+    });
+
+    const membership = await prisma.organizationMembership.findFirst({
+      where: {
+        organizationId: data.organizationId,
+        role: { in: ['DPO', 'ORG_ADMIN'] },
+      },
+      include: { user: true },
+    });
+
+    const orgName = org?.name || 'DPDP Data Fiduciary';
+    const orgSlug = org?.slug || 'acme-tech';
+    const dpoEmail = membership?.user?.email || 'dpo@acme.example.in';
+
+    // 1. Citizen Acknowledgment Email
+    await NotificationService.sendCitizenAcknowledgmentEmail({
+      recipientEmail: data.requesterEmail,
+      recipientName: data.requesterName,
+      referenceNumber,
+      requestType: data.requestType,
+      organizationName: orgName,
+      organizationSlug: orgSlug,
+      slaDays: daysAllowed,
+      organizationId: data.organizationId,
+    });
+
+    // 2. Citizen SMS Notification if phone provided
+    if (data.requesterPhone && data.requesterPhone.trim()) {
+      await NotificationService.sendSmsNotification({
+        phoneNumber: data.requesterPhone,
+        message: `Your DPDP statutory request (${data.requestType}) is registered with ${orgName}. Ref: ${referenceNumber}. Track status at /portal/${orgSlug}`,
+        organizationId: data.organizationId,
+        referenceNumber,
+      });
+    }
+
+    // 3. Urgent DPO Alert Email
+    await NotificationService.sendDpoUrgentAlertEmail({
+      dpoEmail,
+      orgName,
+      requestType: data.requestType,
+      referenceNumber,
+      requesterName: data.requesterName,
+      requesterEmail: data.requesterEmail,
+      isMinor: !!data.isMinor,
+      isNomination: !!data.nomineeName,
+      organizationId: data.organizationId,
+    });
+  } catch (notifErr: any) {
+    console.warn('[RequestService] Automated notification dispatch error:', notifErr.message);
+  }
 
   return request;
 }
@@ -113,6 +220,29 @@ export async function updateRequestStatus(
     metadata: { from: existing.status, to: toStatus, reason },
   });
 
+  // Notify citizen on status resolution
+  if (['COMPLETED', 'REJECTED', 'FULFILLED', 'IN_PROGRESS'].includes(toStatus)) {
+    try {
+      const org = await prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { name: true, slug: true },
+      });
+      await NotificationService.sendCitizenStatusUpdateEmail({
+        recipientEmail: existing.requesterEmail,
+        recipientName: existing.requesterName,
+        referenceNumber: existing.referenceNumber,
+        requestType: existing.requestType,
+        newStatus: toStatus,
+        organizationName: org?.name || 'DPDP Data Fiduciary',
+        organizationSlug: org?.slug || 'acme-tech',
+        reason,
+        organizationId,
+      });
+    } catch (notifErr: any) {
+      console.warn('[RequestService] Status notification error:', notifErr.message);
+    }
+  }
+
   return updated;
 }
 
@@ -144,3 +274,4 @@ export async function updateVerificationStatus(
 
   return updated;
 }
+

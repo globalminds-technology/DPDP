@@ -34,3 +34,4 @@ export async function logAuditEvent(params: AuditParams) {
     console.error('CRITICAL: Failed to write audit event:', error);
   }
 }
+

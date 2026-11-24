@@ -37,3 +37,4 @@ export async function POST(
 
   return NextResponse.json({ communication: comm }, { status: 201 });
 }
+

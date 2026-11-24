@@ -5,13 +5,37 @@ import { prisma } from '@/server/db';
 import { createDataPrincipalRequest } from '@/server/services/request-service';
 
 export async function GET(req: NextRequest) {
-  const { session, errorResponse } = await authorizeUser('REQUESTS_VIEW');
-  if (errorResponse) return errorResponse;
-
   const url = new URL(req.url);
   const status = url.searchParams.get('status');
   const type = url.searchParams.get('type');
   const reference = url.searchParams.get('reference');
+
+  // Allow public tracking by specific reference number without requiring an internal admin session
+  if (reference && reference.trim().length > 0) {
+    const matchedRequest = await prisma.dataPrincipalRequest.findFirst({
+      where: {
+        referenceNumber: {
+          equals: reference.trim(),
+          mode: 'insensitive',
+        },
+      },
+      include: {
+        tasks: true,
+        approvals: true,
+        communications: true,
+        statusEvents: {
+          orderBy: { occurredAt: 'desc' },
+        },
+      },
+    });
+
+    return NextResponse.json({
+      requests: matchedRequest ? [matchedRequest] : [],
+    });
+  }
+
+  const { session, errorResponse } = await authorizeUser('REQUESTS_VIEW');
+  if (errorResponse) return errorResponse;
 
   const whereClause: any = { organizationId: session.organizationId };
 
@@ -44,7 +68,16 @@ export async function POST(req: NextRequest) {
   const session = await getSession();
   const body = await req.json();
 
-  const organizationId = session?.organizationId || body.organizationId;
+  let organizationId = session?.organizationId || body.organizationId;
+  if (!organizationId && body.slug) {
+    const org = await prisma.organization.findUnique({
+      where: { slug: String(body.slug).toLowerCase().trim() },
+    });
+    if (org) {
+      organizationId = org.id;
+    }
+  }
+
   if (!organizationId) {
     // If not supplied, fallback to the first active organization
     const defaultOrg = await prisma.organization.findFirst({ where: { status: 'ACTIVE' } });
@@ -68,8 +101,18 @@ export async function POST(req: NextRequest) {
     requesterPhone: body.requesterPhone,
     requestType: body.requestType,
     priority: body.priority || 'MEDIUM',
+    notes: body.notes,
     actorId: session?.userId,
+    isMinor: body.isMinor,
+    parentName: body.parentName,
+    parentContact: body.parentContact,
+    parentRelationship: body.parentRelationship,
+    verificationMethod: body.verificationMethod,
+    nomineeName: body.nomineeName,
+    nomineeContact: body.nomineeContact,
+    nomineeRelationship: body.nomineeRelationship,
   });
 
   return NextResponse.json({ request: created }, { status: 201 });
 }
+

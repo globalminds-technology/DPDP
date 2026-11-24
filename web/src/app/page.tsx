@@ -36,11 +36,18 @@ export default function HomePage() {
           </p>
           <div className="pt-4 flex flex-wrap gap-3">
             <Link
+              href="/register"
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium shadow-md transition"
+            >
+              <Building2 className="w-4 h-4 text-white" />
+              <span>Register Your Organization</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
               href="/org/dashboard"
               className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-md transition"
             >
               <span>Open Organization Dashboard</span>
-              <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/portal"
@@ -240,3 +247,4 @@ export default function HomePage() {
     </div>
   );
 }
+

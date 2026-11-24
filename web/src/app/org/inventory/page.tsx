@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import {
+  FileText,
   Layers,
   Database,
   Plus,
@@ -12,6 +13,7 @@ import {
   Tag,
   Building,
   RefreshCw,
+  X,
 } from 'lucide-react';
 
 export default function InventoryPage() {
@@ -64,7 +66,7 @@ export default function InventoryPage() {
     fetchData();
   }, []);
 
-  const handleCreateItem = async (e: React.FormEvent) => {
+  const handleAddItem = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch('/api/v1/inventory', {
       method: 'POST',
@@ -74,7 +76,7 @@ export default function InventoryPage() {
         dataCategory: newItemCategory,
         dataSourceId: newItemSourceId,
         purposeId: newItemPurposeId || undefined,
-        storageLocation: newItemLocation,
+        storageLocation: newItemLocation || 'Primary Database Store',
         retentionPeriod: newItemRetention,
       }),
     });
@@ -83,10 +85,7 @@ export default function InventoryPage() {
       setShowModal(false);
       setNewItemName('');
       setNewItemLocation('');
-      fetchData();
-    } else {
-      const err = await res.json();
-      alert(err.error || 'Failed to create inventory item');
+      await fetchData();
     }
   };
 
@@ -95,137 +94,104 @@ export default function InventoryPage() {
     const matchesSearch =
       !searchQuery ||
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.storageLocation.toLowerCase().includes(searchQuery.toLowerCase());
+      item.dataSource?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.dataCategory.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCat && matchesSearch;
   });
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <div className="space-y-1">
-          <div className="text-xs font-semibold text-indigo-600 uppercase tracking-wider">
-            DPDP Section 4.3 Metadata
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            Personal Data Inventory & Processing Purposes
+    <div className="space-y-6 max-w-6xl mx-auto animate-in fade-in duration-200">
+      {/* 1. Header Area */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Purposes & Data Inventory
           </h1>
-          <p className="text-xs text-slate-500">
-            Catalog of personal data categories, storage tables, lawful grounds, and retention schedules.
+          <p className="text-sm text-slate-500 mt-1">
+            Record of Processing Activities (RoPA), sensitivity classifications, and lawful grounds.
           </p>
         </div>
-        <div className="flex items-center space-x-2">
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={fetchData}
+            className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-medium px-3.5 py-2 rounded-xl text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Sync</span>
+          </button>
           <button
             onClick={() => setShowModal(true)}
-            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow transition"
+            className="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Register Data Item</span>
+            <span>Catalog New Item</span>
           </button>
         </div>
       </div>
 
-      {/* Purpose Registry Cards */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="font-bold text-slate-900 text-sm">
-            Lawful Processing Purposes (DPDP Section 4-7)
-          </div>
-          <span className="text-xs text-slate-400 font-mono">
-            {purposes.length} Specified Purposes
-          </span>
+      {/* 2. Filter Bar */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="relative w-full sm:w-80">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search data element, source, category..."
+            className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20"
+          />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {purposes.map((p) => (
-            <div key={p.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900">{p.name}</span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">
-                  {p.lawfulBasis}
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 line-clamp-2">{p.description}</p>
-              <div className="text-[11px] text-slate-400 pt-1">
-                Owner: <span className="font-medium text-slate-600">{p.owner}</span>
-              </div>
-            </div>
-          ))}
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <span className="text-xs text-slate-400 font-medium">Category:</span>
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white text-slate-700"
+          >
+            <option value="">All Categories</option>
+            <option value="IDENTIFIERS">IDENTIFIERS</option>
+            <option value="FINANCIAL">FINANCIAL</option>
+            <option value="EMPLOYMENT">EMPLOYMENT</option>
+            <option value="CONTACT">CONTACT</option>
+            <option value="BIOMETRIC">BIOMETRIC</option>
+            <option value="HEALTH">HEALTH</option>
+          </select>
         </div>
       </div>
 
-      {/* Inventory Items Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-4 p-6">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="font-bold text-slate-900 text-sm">
-            Cataloged Personal Data Items ({filteredItems.length})
-          </div>
-
-          <div className="flex items-center space-x-2 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-64">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search item or table..."
-                className="w-full pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-              />
-            </div>
-
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"
-            >
-              <option value="">All Categories</option>
-              <option value="IDENTIFIERS">Identifiers</option>
-              <option value="FINANCIAL">Financial</option>
-              <option value="CONTACT">Contact</option>
-              <option value="HEALTH">Health</option>
-              <option value="EMPLOYMENT">Employment</option>
-            </select>
-          </div>
-        </div>
-
+      {/* 3. Inventory Table */}
+      <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-500 border-y border-slate-200 font-semibold uppercase tracking-wider text-[10px]">
-              <tr>
-                <th className="py-2.5 px-3">Item Name</th>
-                <th className="py-2.5 px-3">Data Category</th>
-                <th className="py-2.5 px-3">Source System</th>
-                <th className="py-2.5 px-3">Storage Location</th>
-                <th className="py-2.5 px-3">Retention Schedule</th>
-                <th className="py-2.5 px-3">Status</th>
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 tracking-wider uppercase bg-white">
+                <th className="px-6 py-4">DATA ELEMENT</th>
+                <th className="px-6 py-4">CATEGORY</th>
+                <th className="px-6 py-4">DATA SOURCE</th>
+                <th className="px-6 py-4">LAWFUL PURPOSE</th>
+                <th className="px-6 py-4">RETENTION</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50/70 transition">
-                  <td className="py-3 px-3 font-semibold text-slate-900">
-                    {item.name}
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
+                <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
+                  <td className="px-6 py-4 font-bold text-slate-900">{item.name}</td>
+                  <td className="px-6 py-4">
+                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200/60">
                       {item.dataCategory}
                     </span>
                   </td>
-                  <td className="py-3 px-3 font-medium text-slate-600">
-                    {item.dataSource?.name}
+                  <td className="px-6 py-4 text-slate-700 font-medium">{item.dataSource?.name || 'Local Store'}</td>
+                  <td className="px-6 py-4">
+                    {item.processingPurpose ? (
+                      <span className="text-slate-800 font-semibold">{item.processingPurpose.name}</span>
+                    ) : (
+                      <span className="text-amber-600 font-medium">Unlinked Purpose</span>
+                    )}
                   </td>
-                  <td className="py-3 px-3 font-mono text-[11px] text-slate-500">
-                    {item.storageLocation}
-                  </td>
-                  <td className="py-3 px-3 text-slate-600">
-                    {item.retentionPeriod}
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="inline-flex items-center space-x-1 text-emerald-600 font-medium">
-                      <CheckCircle2 className="w-3 h-3" />
-                      <span>{item.status}</span>
-                    </span>
-                  </td>
+                  <td className="px-6 py-4 text-slate-500 font-mono">{item.retentionPeriod}</td>
                 </tr>
               ))}
             </tbody>
@@ -233,56 +199,56 @@ export default function InventoryPage() {
         </div>
       </div>
 
-      {/* Register Item Modal */}
+      {/* Catalog Item Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-base">Register Personal Data Item</h3>
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
-              >
-                ✕
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-blue-600" />
+                <h3 className="font-bold text-sm text-slate-900">Catalog Personal Data Element</h3>
+              </div>
+              <button onClick={() => setShowModal(false)} className="p-1 rounded-lg hover:bg-slate-100 text-slate-400">
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateItem} className="space-y-4 text-xs">
+            <form onSubmit={handleAddItem} className="space-y-4 text-xs">
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Item Title *</label>
+                <label className="block font-medium text-slate-700 mb-1">Data Element Name</label>
                 <input
                   type="text"
                   required
+                  placeholder="e.g. Aadhaar Number / Bank Account / Salary Slip"
                   value={newItemName}
                   onChange={(e) => setNewItemName(e.target.value)}
-                  placeholder="e.g. Employee Bank Account Details"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Category *</label>
+                  <label className="block font-medium text-slate-700 mb-1">Data Category</label>
                   <select
                     value={newItemCategory}
                     onChange={(e) => setNewItemCategory(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"
                   >
-                    <option value="IDENTIFIERS">Identifiers</option>
-                    <option value="FINANCIAL">Financial</option>
-                    <option value="CONTACT">Contact</option>
-                    <option value="EMPLOYMENT">Employment</option>
-                    <option value="HEALTH">Health</option>
-                    <option value="BIOMETRIC">Biometric</option>
+                    <option value="IDENTIFIERS">IDENTIFIERS</option>
+                    <option value="FINANCIAL">FINANCIAL</option>
+                    <option value="EMPLOYMENT">EMPLOYMENT</option>
+                    <option value="CONTACT">CONTACT</option>
+                    <option value="BIOMETRIC">BIOMETRIC</option>
+                    <option value="HEALTH">HEALTH</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 mb-1">Source System *</label>
+                  <label className="block font-medium text-slate-700 mb-1">Data Source Store</label>
                   <select
                     value={newItemSourceId}
                     onChange={(e) => setNewItemSourceId(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"
                   >
                     {dataSources.map((ds) => (
                       <option key={ds.id} value={ds.id}>
@@ -294,59 +260,34 @@ export default function InventoryPage() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Storage Location / Table *</label>
-                <input
-                  type="text"
-                  required
-                  value={newItemLocation}
-                  onChange={(e) => setNewItemLocation(e.target.value)}
-                  placeholder="e.g. postgres.users.bank_details"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono"
-                />
+                <label className="block font-medium text-slate-700 mb-1">Lawful Purpose (RoPA)</label>
+                <select
+                  value={newItemPurposeId}
+                  onChange={(e) => setNewItemPurposeId(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"
+                >
+                  <option value="">-- Select Purpose --</option>
+                  {purposes.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} ({p.lawfulBasis})
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-medium text-slate-700 mb-1">Retention Duration</label>
-                  <input
-                    type="text"
-                    value={newItemRetention}
-                    onChange={(e) => setNewItemRetention(e.target.value)}
-                    placeholder="e.g. 7 years"
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-medium text-slate-700 mb-1">Associated Purpose</label>
-                  <select
-                    value={newItemPurposeId}
-                    onChange={(e) => setNewItemPurposeId(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
-                  >
-                    <option value="">None / Unmapped</option>
-                    {purposes.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50"
+                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-500"
+                  className="px-4 py-2 rounded-xl bg-slate-900 text-white font-medium hover:bg-slate-800"
                 >
-                  Save Item
+                  Add to Catalog
                 </button>
               </div>
             </form>

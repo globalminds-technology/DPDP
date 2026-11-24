@@ -34,3 +34,4 @@ test('Connector configuration enforces allowlist boundaries', () => {
   assert.ok(!config.allowlist.operations.includes('ARBITRARY_SQL'));
   assert.ok(!config.allowlist.operations.includes('SHELL_EXEC'));
 });
+

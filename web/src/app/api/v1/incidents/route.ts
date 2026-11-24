@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authorizeUser } from '@/server/authorization/rbac';
 import { prisma } from '@/server/db';
 import { logAuditEvent } from '@/server/audit/audit-service';
+import { NotificationService } from '@/server/notifications/email-service';
 
 export async function GET() {
   const { session, errorResponse } = await authorizeUser('INCIDENTS_VIEW');
@@ -65,5 +66,34 @@ export async function POST(req: NextRequest) {
     metadata: { referenceNumber: ref, severity },
   });
 
+  // Automated DPO Urgent Incident Alert
+  try {
+    const org = await prisma.organization.findUnique({
+      where: { id: session.organizationId },
+      select: { name: true },
+    });
+
+    const membership = await prisma.organizationMembership.findFirst({
+      where: {
+        organizationId: session.organizationId,
+        role: { in: ['DPO', 'ORG_ADMIN'] },
+      },
+      include: { user: true },
+    });
+
+    const dpoEmail = membership?.user?.email || session.email;
+    await NotificationService.sendDpoBreachAlertEmail({
+      dpoEmail,
+      orgName: org?.name || 'DPDP Data Fiduciary',
+      incidentTitle: title,
+      severity: severity || 'MEDIUM',
+      referenceNumber: ref,
+      organizationId: session.organizationId,
+    });
+  } catch (notifErr: any) {
+    console.warn('[Incidents] Notification alert error:', notifErr.message);
+  }
+
   return NextResponse.json({ incident }, { status: 201 });
 }
+
