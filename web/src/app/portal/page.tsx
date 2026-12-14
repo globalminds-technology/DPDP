@@ -5,7 +5,7 @@ import { prisma } from '@/server/db';
 export const dynamic = 'force-dynamic';
 
 export default async function PortalRedirectPage() {
-  let targetSlug = 'acme-tech';
+  let targetSlug: string | null = null;
 
   try {
     const session = await getSession();
@@ -31,8 +31,27 @@ export default async function PortalRedirectPage() {
       }
     }
   } catch {
-    targetSlug = 'acme-tech';
+    targetSlug = null;
   }
 
-  redirect(`/portal/${targetSlug}`);
+  if (targetSlug) {
+    redirect(`/portal/${targetSlug}`);
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+      <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4 shadow-sm">
+        <h1 className="text-xl font-bold text-slate-900">No Organizations Registered Yet</h1>
+        <p className="text-sm text-slate-600">
+          Your database is currently empty. Register an organization first to open its Public Data Principal Portal.
+        </p>
+        <a
+          href="/register"
+          className="inline-block px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors"
+        >
+          Register Your Organization →
+        </a>
+      </div>
+    </div>
+  );
 }

@@ -32,8 +32,11 @@ export default function AuditTrailPage() {
       if (params.toString()) url += `?${params.toString()}`;
 
       const res = await fetch(url);
-      const data = await res.json();
-      setEvents(data.events || []);
+      if (!res.ok) return;
+      const data = await res.json().catch(() => ({}));
+      setEvents(data?.events || []);
+    } catch {
+      // Ignore transient/aborted network errors
     } finally {
       setLoading(false);
     }

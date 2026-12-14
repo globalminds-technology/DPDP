@@ -204,29 +204,65 @@ export default function ConsentBannerPage() {
             <Laptop className="w-4 h-4 text-blue-600" />
             <h3 className="text-sm font-bold text-slate-900">Live Website Banner Simulator</h3>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500">Theme:</span>
-            <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Position Selector */}
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-medium">
+              <button
+                onClick={() => setBannerPosition('bottom-floating')}
+                className={`px-2.5 py-1 rounded-lg transition-colors ${
+                  bannerPosition === 'bottom-floating'
+                    ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Floating Bottom
+              </button>
+              <button
+                onClick={() => setBannerPosition('bottom-bar')}
+                className={`px-2.5 py-1 rounded-lg transition-colors ${
+                  bannerPosition === 'bottom-bar'
+                    ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Bottom Bar
+              </button>
+              <button
+                onClick={() => setBannerPosition('center-modal')}
+                className={`px-2.5 py-1 rounded-lg transition-colors ${
+                  bannerPosition === 'center-modal'
+                    ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Center Modal
+              </button>
+            </div>
+
+            {/* Theme Selector */}
+            <div className="flex items-center gap-1.5 pl-2 border-l border-slate-200">
+              <span className="text-xs text-slate-500">Theme:</span>
               <button
                 onClick={() => setThemeColor('slate')}
-                className={`w-6 h-6 rounded-full bg-slate-900 ${themeColor === 'slate' ? 'ring-2 ring-offset-2 ring-slate-900' : ''}`}
+                className={`w-5 h-5 rounded-full bg-slate-900 ${themeColor === 'slate' ? 'ring-2 ring-offset-2 ring-slate-900' : ''}`}
                 title="Slate"
               />
               <button
                 onClick={() => setThemeColor('blue')}
-                className={`w-6 h-6 rounded-full bg-blue-600 ${themeColor === 'blue' ? 'ring-2 ring-offset-2 ring-blue-600' : ''}`}
+                className={`w-5 h-5 rounded-full bg-blue-600 ${themeColor === 'blue' ? 'ring-2 ring-offset-2 ring-blue-600' : ''}`}
                 title="Blue"
               />
               <button
                 onClick={() => setThemeColor('emerald')}
-                className={`w-6 h-6 rounded-full bg-emerald-600 ${themeColor === 'emerald' ? 'ring-2 ring-offset-2 ring-emerald-600' : ''}`}
+                className={`w-5 h-5 rounded-full bg-emerald-600 ${themeColor === 'emerald' ? 'ring-2 ring-offset-2 ring-emerald-600' : ''}`}
                 title="Emerald"
               />
             </div>
+
             {previewAccepted !== null && (
               <button
                 onClick={() => setPreviewAccepted(null)}
-                className="text-xs text-blue-600 hover:underline ml-2"
+                className="text-xs font-semibold text-blue-600 hover:underline pl-2 border-l border-slate-200 cursor-pointer"
               >
                 Reset Simulator
               </button>
@@ -250,7 +286,15 @@ export default function ConsentBannerPage() {
 
           {/* Interactive Floating Consent Banner In Preview */}
           {previewAccepted === null ? (
-            <div className="relative mt-6 max-w-xl mx-auto bg-white rounded-2xl p-5 border border-slate-200 shadow-xl space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-300">
+            <div
+              className={`relative transition-all duration-300 ${
+                bannerPosition === 'bottom-bar'
+                  ? 'w-full mt-auto bg-white rounded-xl p-4 border border-slate-200 shadow-xl space-y-2'
+                  : bannerPosition === 'center-modal'
+                  ? 'max-w-md mx-auto my-auto bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-4'
+                  : 'max-w-xl mx-auto mt-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-xl space-y-3 animate-in fade-in slide-in-from-bottom-4'
+              }`}
+            >
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-[10px] font-bold border border-blue-100">
                   <Shield className="w-3 h-3 text-blue-600" />
@@ -264,7 +308,7 @@ export default function ConsentBannerPage() {
               <div className="flex items-center gap-2 pt-1">
                 <button
                   onClick={() => setPreviewAccepted(true)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white shadow-xs transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer ${
                     themeColor === 'slate'
                       ? 'bg-slate-900 hover:bg-slate-800'
                       : themeColor === 'blue'
@@ -276,7 +320,7 @@ export default function ConsentBannerPage() {
                 </button>
                 <button
                   onClick={() => setPreviewAccepted(false)}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors"
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Reject Non-Essential
                 </button>
@@ -290,16 +334,32 @@ export default function ConsentBannerPage() {
               </div>
             </div>
           ) : (
-            <div className="mt-6 max-w-md mx-auto bg-white rounded-2xl p-4 border border-emerald-200 text-center space-y-1 shadow-sm">
+            <div
+              className={`transition-all duration-300 ${
+                bannerPosition === 'bottom-bar'
+                  ? 'w-full mt-auto bg-white rounded-xl p-4 border border-emerald-200 text-center space-y-1 shadow-sm'
+                  : bannerPosition === 'center-modal'
+                  ? 'max-w-sm mx-auto my-auto bg-white rounded-3xl p-6 border border-emerald-200 text-center space-y-2 shadow-xl'
+                  : 'mt-6 max-w-md mx-auto bg-white rounded-2xl p-4 border border-emerald-200 text-center space-y-1 shadow-sm'
+              }`}
+            >
               <div className="inline-flex p-2 rounded-full bg-emerald-50 text-emerald-600">
                 <Check className="w-4 h-4" />
               </div>
               <div className="text-xs font-bold text-slate-900">
-                {previewAccepted ? 'Consent Granted' : 'Non-Essential Rejected'}
+                {previewAccepted ? 'Consent Granted (Opted-In)' : 'Non-Essential Cookies Rejected'}
               </div>
               <p className="text-[11px] text-slate-500">
                 Preferences stored in localStorage and telemetry dispatched to DPDP SaaS audit log.
               </p>
+              <div className="pt-2">
+                <button
+                  onClick={() => setPreviewAccepted(null)}
+                  className="text-xs font-medium text-blue-600 hover:underline cursor-pointer"
+                >
+                  Click to re-open banner simulator
+                </button>
+              </div>
             </div>
           )}
         </div>

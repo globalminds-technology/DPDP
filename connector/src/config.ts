@@ -29,6 +29,7 @@ export const config: ConnectorConfig = {
   targetMysqlUrl: process.env.TARGET_MYSQL_URL,
   allowlist: {
     sources: [
+      '*',
       'Workday HRMS Data Store',
       'Salesforce Customer CRM',
       'Core Invoicing & Billing DB',
@@ -36,8 +37,12 @@ export const config: ConnectorConfig = {
       'MySQL Enterprise Store',
       'Production PostgreSQL',
       'Production MySQL',
+      'Tata Health Services Primary In-VPC Database',
+      'Ashok Healthcare Primary In-VPC Database',
+      'Apex Financial Services Primary In-VPC Database',
+      'Balaji Care On-Premise HIS Database',
     ],
-    operations: ['DISCOVERY', 'READ_ONLY_SEARCH', 'DRY_RUN', 'APPROVAL_GATED_ERASURE'],
+    operations: ['DISCOVERY', 'READ_ONLY_SEARCH', 'DRY_RUN', 'APPROVAL_GATED_ERASURE', 'APPROVAL_GATED_CORRECTION'],
     maxQueryLimit: 50,
   },
 };

@@ -13,6 +13,7 @@ import {
   Globe,
   CheckCircle2,
   Cpu,
+  Settings,
 } from 'lucide-react';
 
 export default function RegisterPage() {
@@ -24,7 +25,6 @@ export default function RegisterPage() {
     adminName: '',
     email: '',
     password: '',
-    dpoContact: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +77,7 @@ export default function RegisterPage() {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-xs font-semibold">
             <Shield className="w-3.5 h-3.5 text-blue-600" />
-            <span>DPDP Act 2023 Compliance Onboarding</span>
+            <span>DPDP Act 2023 Enterprise Onboarding</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             Register Your Organization
@@ -132,7 +132,7 @@ export default function RegisterPage() {
                       placeholder="apollo-hospitals"
                       value={formData.slug}
                       onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                      className="w-full px-3 py-2.5 border border-slate-200 rounded-r-xl bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors font-mono text-[11px]"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-r-xl bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors font-mono text-[11px]"
                     />
                   </div>
                 </div>
@@ -142,7 +142,7 @@ export default function RegisterPage() {
                   <select
                     value={formData.industry}
                     onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                    className="w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors text-xs"
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors text-xs"
                   >
                     <option value="Healthcare & Hospitals">Healthcare & Hospitals</option>
                     <option value="Banking & Financial Services">Banking & Financial Services</option>
@@ -205,17 +205,15 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Feature Highlights Banner */}
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60 space-y-1.5 text-[11px] text-slate-600">
-              <div className="flex items-center gap-2 font-medium text-slate-800">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Automatic Provisions on Registration:</span>
+            {/* DPO & Team Notice Callout */}
+            <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 flex items-start gap-2.5 text-[11px] text-indigo-900 leading-relaxed">
+              <Settings className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+              <div>
+                <strong className="font-semibold text-indigo-950">Statutory DPO & Team Governance:</strong>
+                <p className="text-indigo-800 text-[11px] mt-0.5">
+                  Your administrator account is provisioned immediately. You can officially appoint your dedicated Statutory DPO (DPDP Sec. 8(9)), configure grievance helpline details, and invite privacy officers anytime inside <strong>Settings & Team</strong>.
+                </p>
               </div>
-              <ul className="list-disc list-inside space-y-0.5 text-slate-500 pl-1">
-                <li>Isolated multi-tenant database boundary</li>
-                <li>Pre-generated in-VPC Data Connector machine token</li>
-                <li>Branded public citizen intake portal at <code className="font-mono text-slate-700">/portal/{formData.slug || 'your-slug'}</code></li>
-              </ul>
             </div>
 
             {/* Submit Button */}
@@ -225,10 +223,10 @@ export default function RegisterPage() {
               className="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
-                <span>Provisioning Tenant Workspace...</span>
+                <span>Provisioning Workspace...</span>
               ) : (
                 <>
-                  <span>Register & Launch Workspace</span>
+                  <span>Complete Registration & Launch Workspace</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </>
               )}

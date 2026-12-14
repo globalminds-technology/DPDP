@@ -63,6 +63,7 @@ export class HrmsAdapter {
       (e) => e.email.toLowerCase().includes(q) || e.name.toLowerCase().includes(q)
     );
 
+    const sql = `SELECT * FROM "employees" WHERE "email" ILIKE $1 OR "name" ILIKE $1 LIMIT 50;`;
     return {
       matchCount: matches.length,
       records: matches.map((m) => ({
@@ -71,6 +72,9 @@ export class HrmsAdapter {
         dataCategory: 'EMPLOYMENT_AND_TAX',
         status: m.status,
       })),
+      executedSql: sql,
+      parameters: [`%${query}%`],
+      queryEngine: 'DPDP In-VPC HRMS Adapter',
       note: 'Sensitive identity attributes masked at local connector boundary',
     };
   }

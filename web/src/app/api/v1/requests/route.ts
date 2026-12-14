@@ -111,6 +111,7 @@ export async function POST(req: NextRequest) {
     nomineeName: body.nomineeName,
     nomineeContact: body.nomineeContact,
     nomineeRelationship: body.nomineeRelationship,
+    correctionFields: body.correctionFields,
   });
 
   return NextResponse.json({ request: created }, { status: 201 });

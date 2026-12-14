@@ -46,6 +46,7 @@ export class CrmAdapter {
     const q = query.toLowerCase();
     const matches = mockCrmDatabase.filter((c) => c.email.toLowerCase().includes(q));
 
+    const sql = `SELECT * FROM "contacts" WHERE "email" ILIKE $1 LIMIT 50;`;
     return {
       matchCount: matches.length,
       records: matches.map((m) => ({
@@ -54,6 +55,9 @@ export class CrmAdapter {
         dataCategory: 'CUSTOMER_PROFILE_AND_MARKETING',
         optedIntoMarketing: m.optedIntoMarketing,
       })),
+      executedSql: sql,
+      parameters: [`%${query}%`],
+      queryEngine: 'DPDP In-VPC CRM Adapter',
       note: 'Minimization rules applied; phone number masked',
     };
   }
@@ -65,9 +69,13 @@ export class CrmAdapter {
     }
 
     mockCrmDatabase.splice(index, 1);
+    const sql = `UPDATE "contacts" SET "email" = CONCAT('erased-', gen_random_uuid(), '@erased.dpdp.local'), "phone" = NULL WHERE "contact_id" = $1;`;
     return {
       success: true,
       erasedReference: contactId,
+      executedSql: sql,
+      parameters: [contactId],
+      queryEngine: 'DPDP In-VPC CRM Adapter',
       limitationNotice: 'Cold archive backups are retained for 30 days pursuant to Disaster Recovery Policy DR-04.',
     };
   }

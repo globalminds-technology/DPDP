@@ -45,32 +45,22 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
 
   useEffect(() => {
     fetch('/api/v1/me')
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then(async (data) => {
+        if (!data) return;
         if (data.authenticated) {
           setSession(data.session);
         } else if (!isPublicPage) {
-          // Auto-authenticate as default demo org admin if session expired after restart
-          try {
-            const autoRes = await fetch('/api/v1/auth/switch-demo-role', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: 'orgadmin@acmecorp.in' }),
-            });
-            if (autoRes.ok) {
-              const autoData = await autoRes.json();
-              setSession(autoData.session);
-              window.location.reload();
-            }
-          } catch {}
+          // Enforce explicit authentication; redirect unauthenticated users to /login
+          router.push('/login');
         }
       })
       .catch(() => {});
 
     fetch('/api/v1/organizations')
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((data) => {
-        if (data.organizations) {
+        if (data?.organizations) {
           setOrganizations(data.organizations);
         }
       })
@@ -182,14 +172,25 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                     })}
                   </div>
                   <div className="pt-1 border-t border-slate-100">
-                    <Link
-                      href="/platform"
-                      onClick={() => setShowOrgDropdown(false)}
-                      className="w-full flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-blue-600 hover:bg-blue-50 font-medium transition-colors"
-                    >
-                      <Building className="w-3.5 h-3.5" />
-                      <span>+ Register New Org</span>
-                    </Link>
+                    {session?.role === 'PLATFORM_ADMIN' ? (
+                      <Link
+                        href="/platform"
+                        onClick={() => setShowOrgDropdown(false)}
+                        className="w-full flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-blue-600 hover:bg-blue-50 font-medium transition-colors cursor-pointer"
+                      >
+                        <Building className="w-3.5 h-3.5" />
+                        <span>SaaS Platform Admin Hub</span>
+                      </Link>
+                    ) : (
+                      <Link
+                        href="/register"
+                        onClick={() => setShowOrgDropdown(false)}
+                        className="w-full flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] text-blue-600 hover:bg-blue-50 font-medium transition-colors cursor-pointer"
+                      >
+                        <Building className="w-3.5 h-3.5" />
+                        <span>+ Register Subsidiary / Business</span>
+                      </Link>
+                    )}
                   </div>
                 </div>
               </>
@@ -313,25 +314,40 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                 <NavItem
                   href="/org/audit"
                   active={pathname === '/org/audit'}
-                  icon={Settings}
-                  label="Settings"
+                  icon={ShieldCheck}
+                  label="Audit Ledger"
                 />
+                <NavItem
+                  href="/org/settings"
+                  active={pathname === '/org/settings'}
+                  icon={Settings}
+                  label="Settings & Team"
+                />
+                {session?.role === 'PLATFORM_ADMIN' && (
+                  <NavItem
+                    href="/platform"
+                    active={pathname === '/platform'}
+                    icon={Building}
+                    label="SaaS Tenants Hub"
+                    badge={<span className="bg-purple-50 text-purple-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-purple-200">Super Admin</span>}
+                  />
+                )}
               </div>
             </div>
           </nav>
         </div>
 
-        {/* User Profile Card (Strictly Displays Current Logged-in User, No Persona Switcher) */}
+        {/* User Profile Card (Strictly Locked to Authenticated User; Sign Out to Switch Account) */}
         <div className="p-3.5 border-t border-slate-100 bg-white flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-[#0c162d] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#0c162d] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
               {getInitials(displayName)}
             </div>
             <div className="truncate">
               <div className="text-xs font-bold text-slate-900 truncate">
                 {displayName}
               </div>
-              <div className="text-[11px] text-slate-500 truncate">
+              <div className="text-[10px] text-slate-500 truncate">
                 {displayRole}
               </div>
             </div>
@@ -340,7 +356,7 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
           <button
             onClick={handleLogout}
             title="Sign out of platform"
-            className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>

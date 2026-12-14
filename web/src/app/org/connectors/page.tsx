@@ -16,6 +16,12 @@ import {
   Copy,
   Check,
   Container,
+  Download,
+  FileArchive,
+  FolderDown,
+  Server,
+  ArrowRight,
+  Key,
 } from 'lucide-react';
 
 export default function IntegrationsPage() {
@@ -26,6 +32,10 @@ export default function IntegrationsPage() {
   const [triggering, setTriggering] = useState(false);
   const [daemonTab, setDaemonTab] = useState<'docker' | 'compose' | 'node'>('docker');
   const [copied, setCopied] = useState(false);
+  const [showEnrollForm, setShowEnrollForm] = useState(false);
+  const [newNodeName, setNewNodeName] = useState('');
+  const [enrolling, setEnrolling] = useState(false);
+  const [enrolledCreds, setEnrolledCreds] = useState<{ name: string; token: string } | null>(null);
 
   const fetchData = async () => {
     setLoading(true);
@@ -37,24 +47,21 @@ export default function IntegrationsPage() {
       ]);
 
       if (connRes.status === 401) {
-        const auto = await fetch('/api/v1/auth/switch-demo-role', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: 'orgadmin@acmecorp.in' }),
-        });
-        if (auto.ok) {
-          window.location.reload();
-          return;
-        }
+        window.location.href = '/login';
+        return;
       }
 
-      const dsData = await dsRes.json();
-      const connData = await connRes.json();
-      const jobsData = await jobsRes.json();
+      const [dsData, connData, jobsData] = await Promise.all([
+        dsRes.ok ? dsRes.json().catch(() => ({})) : Promise.resolve({}),
+        connRes.ok ? connRes.json().catch(() => ({})) : Promise.resolve({}),
+        jobsRes.ok ? jobsRes.json().catch(() => ({})) : Promise.resolve({}),
+      ]);
 
-      setDataSources(dsData.dataSources || []);
-      setConnectors(connData.connectors || []);
-      setJobs(jobsData.jobs || []);
+      setDataSources(dsData?.dataSources || []);
+      setConnectors(connData?.connectors || []);
+      setJobs(jobsData?.jobs || []);
+    } catch {
+      // Ignore transient/aborted network errors
     } finally {
       setLoading(false);
     }
@@ -88,6 +95,39 @@ export default function IntegrationsPage() {
     }
   };
 
+  const handleEnrollConnector = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newNodeName.trim()) return;
+    setEnrolling(true);
+    try {
+      const res = await fetch('/api/v1/connectors/enroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newNodeName.trim(),
+          capabilities: [
+            'DISCOVERY',
+            'READ_ONLY_SEARCH',
+            'DRY_RUN',
+            'APPROVAL_GATED_ERASURE',
+            'APPROVAL_GATED_CORRECTION',
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        setEnrolledCreds({ name: data.name, token: data.token });
+        setNewNodeName('');
+        setShowEnrollForm(false);
+        await fetchData();
+      } else {
+        alert(`Enrollment failed: ${data.error || 'Unknown error'}`);
+      }
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto animate-in fade-in duration-200">
       {/* 1. Header Area */}
@@ -101,7 +141,14 @@ export default function IntegrationsPage() {
           </p>
         </div>
 
-        <div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowEnrollForm((v) => !v)}
+            className="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-3.5 py-2 rounded-xl text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Key className="w-3.5 h-3.5" />
+            <span>Enroll New Connector</span>
+          </button>
           <button
             onClick={fetchData}
             className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-medium px-3.5 py-2 rounded-xl text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -111,6 +158,53 @@ export default function IntegrationsPage() {
           </button>
         </div>
       </div>
+
+      {showEnrollForm && (
+        <form
+          onSubmit={handleEnrollConnector}
+          className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-end gap-3"
+        >
+          <div className="flex-1 space-y-1">
+            <label className="text-xs font-bold text-slate-700">Connector Node Name</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Vikram Production VPC Node-01"
+              value={newNodeName}
+              onChange={(e) => setNewNodeName(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={enrolling}
+            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs cursor-pointer disabled:opacity-50"
+          >
+            {enrolling ? 'Generating Token...' : 'Generate Machine Token'}
+          </button>
+        </form>
+      )}
+
+      {enrolledCreds && (
+        <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="text-xs font-bold text-emerald-900">
+              Connector Enrolled: {enrolledCreds.name} (Copy this token now—shown only once!)
+            </div>
+            <a
+              href={`/api/v1/connectors/env?token=${encodeURIComponent(enrolledCreds.token)}&name=${encodeURIComponent(enrolledCreds.name)}`}
+              download=".env"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download .env with This Token</span>
+            </a>
+          </div>
+          <pre className="p-3 rounded-xl bg-white border border-emerald-200 text-xs font-mono text-slate-800 overflow-x-auto">
+            {`MACHINE_TOKEN="${enrolledCreds.token}"\nCONNECTOR_NAME="${enrolledCreds.name}"`}
+          </pre>
+        </div>
+      )}
 
       {/* 2. Security Banner */}
       <div className="p-5 rounded-2xl bg-blue-50/60 border border-blue-100 flex items-start gap-3">
@@ -133,10 +227,44 @@ export default function IntegrationsPage() {
             </div>
           ) : (
             connectors.map((c) => {
-              const isHealthy = c.status === 'ACTIVE' || c.status === 'ENROLLED';
+              const lastSeenMs = c.lastSeenAt ? Date.now() - new Date(c.lastSeenAt).getTime() : Infinity;
+              const isHealthy = c.status === 'ACTIVE' && lastSeenMs < 45000;
               const caps: string[] = typeof c.capabilities === 'string' ? JSON.parse(c.capabilities || '[]') : (c.capabilities || []);
 
-              return (
+              const handleEnrollConnector = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newNodeName.trim()) return;
+    setEnrolling(true);
+    try {
+      const res = await fetch('/api/v1/connectors/enroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newNodeName.trim(),
+          capabilities: [
+            'DISCOVERY',
+            'READ_ONLY_SEARCH',
+            'DRY_RUN',
+            'APPROVAL_GATED_ERASURE',
+            'APPROVAL_GATED_CORRECTION',
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        setEnrolledCreds({ name: data.name, token: data.token });
+        setNewNodeName('');
+        setShowEnrollForm(false);
+        await fetchData();
+      } else {
+        alert(`Enrollment failed: ${data.error || 'Unknown error'}`);
+      }
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
+  return (
                 <div
                   key={c.id}
                   className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4 hover:border-slate-300 transition-colors"
@@ -237,18 +365,53 @@ export default function IntegrationsPage() {
                     const isSuccess = job.status === 'COMPLETED';
                     const isPending = job.status === 'PENDING' || job.status === 'CLAIMED';
                     let metaText = '—';
+                    let executedSql: string | null = null;
                     try {
                       if (job.resultMetadata) {
                         const m = typeof job.resultMetadata === 'string' ? JSON.parse(job.resultMetadata) : job.resultMetadata;
+                        if (m.executedSql) executedSql = m.executedSql;
                         if (m.matchCount !== undefined) metaText = `${m.matchCount} records found (${m.note || 'scanned'})`;
                         else if (m.tables) metaText = `${m.tables.length} tables discovered: ${m.tables.map((t: any) => t.name).join(', ')}`;
-                        else if (m.success) metaText = `Record ${m.erasedReference || ''} purged`;
+                        else if (m.success) metaText = `Record ${m.targetId || ''} purged`;
                         else if (m.info) metaText = m.info;
                         else if (m.error) metaText = `Error: ${m.error}`;
                       }
                     } catch {}
 
-                    return (
+                    const handleEnrollConnector = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newNodeName.trim()) return;
+    setEnrolling(true);
+    try {
+      const res = await fetch('/api/v1/connectors/enroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newNodeName.trim(),
+          capabilities: [
+            'DISCOVERY',
+            'READ_ONLY_SEARCH',
+            'DRY_RUN',
+            'APPROVAL_GATED_ERASURE',
+            'APPROVAL_GATED_CORRECTION',
+          ],
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        setEnrolledCreds({ name: data.name, token: data.token });
+        setNewNodeName('');
+        setShowEnrollForm(false);
+        await fetchData();
+      } else {
+        alert(`Enrollment failed: ${data.error || 'Unknown error'}`);
+      }
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
+  return (
                       <tr key={job.id} className="hover:bg-slate-50/60 transition-colors">
                         <td className="px-5 py-3.5">
                           <div className="font-mono font-bold text-slate-900">{job.id.slice(0, 14)}...</div>
@@ -275,8 +438,13 @@ export default function IntegrationsPage() {
                             <span>{job.status}</span>
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-slate-600 text-[11px] max-w-xs truncate">
-                          {metaText}
+                        <td className="px-5 py-3.5 text-slate-600 text-[11px] max-w-sm">
+                          <div>{metaText}</div>
+                          {executedSql && (
+                            <div className="mt-1 font-mono text-[9px] bg-slate-950 text-emerald-400 p-1.5 rounded border border-slate-800 truncate select-all" title={executedSql}>
+                              {executedSql}
+                            </div>
+                          )}
                         </td>
                         <td className="px-5 py-3.5 text-slate-400 text-[11px] whitespace-nowrap">
                           {new Date(job.createdAt).toLocaleTimeString()}
@@ -291,114 +459,183 @@ export default function IntegrationsPage() {
         </div>
       </div>
 
-      {/* 5. Terminal Instructions Card (Docker & CLI Modes) */}
-      <div className="bg-[#0b1220] rounded-2xl p-6 text-white shadow-sm space-y-4 font-mono text-xs border border-slate-800">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-slate-400 border-b border-slate-800/80 pb-4">
-          <div className="flex items-center gap-2 text-slate-200 font-sans font-bold">
-            <Container className="w-4 h-4 text-emerald-400" />
-            <span>Deploy Customer-Side Data Connector Daemon</span>
+      {/* 5. In-VPC Deployment Hub & Download Center */}
+      <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold uppercase tracking-wider">
+              <Download className="w-3 h-3" />
+              <span>Customer In-VPC Deployment Hub</span>
+            </div>
+            <h3 className="text-base font-bold text-slate-900">
+              Download & Deploy In-VPC Data Connector
+            </h3>
+            <p className="text-xs text-slate-500 max-w-2xl">
+              Install this daemon inside your corporate network or private cloud VPC (AWS, Azure, GCP, or On-Prem). It executes strictly inside your network with zero inbound firewall ports.
+            </p>
           </div>
-          <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 font-sans">
-            <button
-              onClick={() => setDaemonTab('docker')}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                daemonTab === 'docker' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
-              }`}
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="/downloads/dpdp-connector.zip"
+              download="dpdp-connector.zip"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
             >
-              Docker (Container)
-            </button>
-            <button
-              onClick={() => setDaemonTab('compose')}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                daemonTab === 'compose' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
-              }`}
+              <Download className="w-4 h-4" />
+              <span>Download Connector Package (.zip)</span>
+            </a>
+
+            <a
+              href="/api/v1/connectors/env"
+              download=".env"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 transition-colors cursor-pointer"
+              title="Download pre-populated .env file with your organization machine token"
             >
-              Docker Compose
-            </button>
-            <button
-              onClick={() => setDaemonTab('node')}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                daemonTab === 'node' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Node.js CLI
-            </button>
+              <Key className="w-3.5 h-3.5 text-slate-500" />
+              <span>Download Pre-configured .env</span>
+            </a>
           </div>
         </div>
 
-        <div className="text-slate-400 font-sans text-xs leading-relaxed">
+        {/* 3-Step Setup Guide */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-100 space-y-2">
+            <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
+              1
+            </div>
+            <h4 className="font-bold text-xs text-slate-900">Extract Inside Private VPC</h4>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Download <code>dpdp-connector.zip</code> and extract it onto any internal server, VM (e.g. AWS EC2, Azure VM), or Kubernetes cluster that has network access to your database.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-100 space-y-2">
+            <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
+              2
+            </div>
+            <h4 className="font-bold text-xs text-slate-900">Connect to Company Database</h4>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Open <code>.env</code> and set <code>TARGET_POSTGRES_URL</code> to your local confidential database (e.g. <code>postgresql://user:pass@10.0.1.5:5432/crm_db</code>). Your database credentials never leave your VPC!
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-100 space-y-2">
+            <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+              3
+            </div>
+            <h4 className="font-bold text-xs text-slate-900">Start Daemon & Pair</h4>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Run <code>docker compose up -d</code> or <code>npm start</code>. The daemon calls out to SaaS using your <code>MACHINE_TOKEN</code>. This page will immediately turn green: <strong>ONLINE & HEALTHY</strong>!
+            </p>
+          </div>
+        </div>
+
+        {/* 6. Terminal Commands (Docker / Compose / Node.js) */}
+        <div className="bg-[#0b1220] rounded-2xl p-5 text-white shadow-sm space-y-3 font-mono text-xs border border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-slate-400 border-b border-slate-800/80 pb-3">
+            <div className="flex items-center gap-2 text-slate-200 font-sans font-bold">
+              <Container className="w-4 h-4 text-emerald-400" />
+              <span>Launch Commands for Your IT Team</span>
+            </div>
+            <div className="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 font-sans">
+              <button
+                onClick={() => setDaemonTab('docker')}
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                  daemonTab === 'docker' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Docker
+              </button>
+              <button
+                onClick={() => setDaemonTab('compose')}
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                  daemonTab === 'compose' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Docker Compose
+              </button>
+              <button
+                onClick={() => setDaemonTab('node')}
+                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                  daemonTab === 'node' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Node.js CLI
+              </button>
+            </div>
+          </div>
+
+          <div className="text-slate-400 font-sans text-[11px]">
+            {daemonTab === 'docker' && <span>Run isolated Docker container with zero inbound open ports:</span>}
+            {daemonTab === 'compose' && <span>Run detached multi-container stack with auto-restart on system reboot:</span>}
+            {daemonTab === 'node' && <span>Run directly on any bare-metal Linux or Windows host:</span>}
+          </div>
+
+          {/* Code Snippet Box */}
           {daemonTab === 'docker' && (
-            <span>Run the lightweight isolated Docker container inside your corporate network or private cloud VPC:</span>
+            <div className="relative bg-black/60 p-4 rounded-xl border border-slate-800 text-emerald-400 select-all font-mono text-[11px] leading-relaxed">
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText('docker run -d --name dpdp-connector --restart unless-stopped -e SAAS_BASE_URL=http://localhost:3000 -e MACHINE_TOKEN=dpdp-connector-token-demo-mumbai-01 dpdp-connector');
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                }}
+                className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                title="Copy Command"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+              <div className="text-slate-500"># 1. Unzip downloaded package and build image</div>
+              <div>unzip dpdp-connector.zip && cd dpdp-connector</div>
+              <div>docker build -t dpdp-connector .</div>
+              <div className="mt-2 text-slate-500"># 2. Run background daemon connected to SaaS</div>
+              <div>docker run -d --name dpdp-connector --restart unless-stopped \</div>
+              <div className="pl-4">-e SAAS_BASE_URL=http://localhost:3000 \</div>
+              <div className="pl-4">-e MACHINE_TOKEN=dpdp-connector-token-demo-mumbai-01 \</div>
+              <div className="pl-4">dpdp-connector</div>
+            </div>
           )}
+
           {daemonTab === 'compose' && (
-            <span>Run the multi-container configuration with auto-restart and isolated logging using Docker Compose:</span>
+            <div className="relative bg-black/60 p-4 rounded-xl border border-slate-800 text-emerald-400 select-all font-mono text-[11px] leading-relaxed">
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText('unzip dpdp-connector.zip && docker compose -f docker-compose.connector.yml up -d');
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                }}
+                className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                title="Copy Command"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+              <div className="text-slate-500"># 1. Unzip package and start connector in detached mode</div>
+              <div>unzip dpdp-connector.zip</div>
+              <div>docker compose -f docker-compose.connector.yml up -d</div>
+              <div className="mt-2 text-slate-500"># 2. Stream live heartbeat and polling logs</div>
+              <div>docker compose -f docker-compose.connector.yml logs -f</div>
+            </div>
           )}
+
           {daemonTab === 'node' && (
-            <span>Run directly on any bare-metal server or developer machine with Node.js installed:</span>
+            <div className="relative bg-black/60 p-4 rounded-xl border border-slate-800 text-emerald-400 select-all font-mono text-[11px] leading-relaxed">
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText('unzip dpdp-connector.zip && npm install && npm start');
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                }}
+                className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                title="Copy Command"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+              <div className="text-slate-500"># 1. Unzip package and install dependencies</div>
+              <div>unzip dpdp-connector.zip</div>
+              <div>npm install && npm start</div>
+            </div>
           )}
         </div>
-
-        {/* Code Snippet Box */}
-        {daemonTab === 'docker' && (
-          <div className="relative bg-black/60 p-4 rounded-xl border border-slate-800 text-emerald-400 select-all font-mono text-[11px] leading-relaxed">
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText('docker run -d --name dpdp-connector --restart unless-stopped -e SAAS_BASE_URL=http://host.docker.internal:3000 -e MACHINE_TOKEN=dpdp-connector-token-demo-mumbai-01 dpdp-connector');
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-              }}
-              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
-              title="Copy Command"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-            </button>
-            <div className="text-slate-500"># 1. Build local container image</div>
-            <div>cd connector && docker build -t dpdp-connector .</div>
-            <div className="mt-2 text-slate-500"># 2. Run background daemon connected to SaaS</div>
-            <div>docker run -d --name dpdp-connector --restart unless-stopped \</div>
-            <div className="pl-4">-e SAAS_BASE_URL=http://host.docker.internal:3000 \</div>
-            <div className="pl-4">-e MACHINE_TOKEN=dpdp-connector-token-demo-mumbai-01 \</div>
-            <div className="pl-4">dpdp-connector</div>
-          </div>
-        )}
-
-        {daemonTab === 'compose' && (
-          <div className="relative bg-black/60 p-4 rounded-xl border border-slate-800 text-emerald-400 select-all font-mono text-[11px] leading-relaxed">
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText('docker compose -f docker-compose.connector.yml up -d');
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-              }}
-              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
-              title="Copy Command"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-            </button>
-            <div className="text-slate-500"># Start connector in detached background mode</div>
-            <div>docker compose -f docker-compose.connector.yml up -d</div>
-            <div className="mt-2 text-slate-500"># Stream live audit and polling logs</div>
-            <div>docker compose -f docker-compose.connector.yml logs -f</div>
-          </div>
-        )}
-
-        {daemonTab === 'node' && (
-          <div className="relative bg-black/60 p-4 rounded-xl border border-slate-800 text-emerald-400 select-all font-mono text-[11px] leading-relaxed">
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText('cd connector && npm install && npm start');
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-              }}
-              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
-              title="Copy Command"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-            </button>
-            <div className="text-slate-500"># Install dependencies & run connector daemon</div>
-            <div>cd connector && npm install && npm start</div>
-          </div>
-        )}
       </div>
     </div>
   );

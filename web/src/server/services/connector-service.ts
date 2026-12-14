@@ -147,6 +147,173 @@ export async function submitConnectorResult(
     metadata: { jobType: job.jobType, resultMetadata },
   });
 
+  // Automatically persist discovered PII Data Map onto DataSource.config (Technique 1: Scan Once, Query Mapped Tables)
+  if (
+    job.jobType === 'DISCOVERY' &&
+    resultStatus === 'COMPLETED' &&
+    Array.isArray(resultMetadata.tables)
+  ) {
+    try {
+      const ds = await prisma.dataSource.findUnique({
+        where: { id: job.dataSourceId },
+        select: { config: true },
+      });
+      const existingConfig = JSON.parse(ds?.config || '{}');
+      const piiTables = (resultMetadata.tables as any[])
+        .filter((t) => t?.name && Array.isArray(t.personalDataColumns) && t.personalDataColumns.length > 0)
+        .map((t) => ({
+          name: String(t.name),
+          columns: Array.isArray(t.columns) ? t.columns.map(String) : [],
+          personalDataColumns: t.personalDataColumns.map(String),
+        }));
+
+      await prisma.dataSource.update({
+        where: { id: job.dataSourceId },
+        data: {
+          config: JSON.stringify({
+            ...existingConfig,
+            piiTables,
+            piiMapUpdatedAt: new Date().toISOString(),
+          }),
+        },
+      });
+    } catch (mapErr: any) {
+      console.warn('[ConnectorService] Failed to persist PII Data Map:', mapErr.message);
+    }
+  }
+
+  // Automatically sync linked DataPrincipalRequest, tasks, status timeline, and citizen notice
+  try {
+    const scope = JSON.parse(job.scopeDescriptor || '{}');
+    const requestId = scope.requestId as string | undefined;
+    if (requestId) {
+      await prisma.requestTask.updateMany({
+        where: {
+          requestId,
+          status: 'IN_PROGRESS',
+          description: { contains: jobId },
+        },
+        data: {
+          status: resultStatus === 'COMPLETED' ? 'COMPLETED' : 'FAILED',
+        },
+      });
+
+      if (resultStatus === 'COMPLETED' && job.jobType === 'READ_ONLY_SEARCH') {
+        const reqRecord = await prisma.dataPrincipalRequest.findUnique({
+          where: { id: requestId },
+        });
+        if (reqRecord) {
+          const matchCount = Number(resultMetadata.matchCount ?? 0);
+          let parsedNotes: Record<string, any> = {};
+          try {
+            if (reqRecord.resolutionNotes) {
+              const tmp = JSON.parse(reqRecord.resolutionNotes);
+              if (tmp && typeof tmp === 'object') parsedNotes = tmp;
+            }
+          } catch {
+            if (reqRecord.resolutionNotes) {
+              parsedNotes = { summary: reqRecord.resolutionNotes };
+            }
+          }
+
+          parsedNotes.lastSearchMatchCount = matchCount;
+          parsedNotes.noRecordFound = matchCount === 0;
+          parsedNotes.flaggedAsPotentialFake = matchCount === 0;
+          parsedNotes.lastScannedAt = new Date().toISOString();
+
+          await prisma.dataPrincipalRequest.update({
+            where: { id: requestId },
+            data: { resolutionNotes: JSON.stringify(parsedNotes) },
+          });
+
+          if (matchCount === 0) {
+            await prisma.requestStatusEvent.create({
+              data: {
+                requestId,
+                fromStatus: reqRecord.status,
+                toStatus: reqRecord.status,
+                actorId: connectorId,
+                reason: 'Database scan returned 0 matching records. Flagged as potential fake / invalid request.',
+              },
+            });
+          }
+        }
+      }
+
+      if (
+        resultStatus === 'COMPLETED' &&
+        (job.jobType === 'APPROVAL_GATED_CORRECTION' || job.jobType === 'APPROVAL_GATED_ERASURE')
+      ) {
+        const reqRecord = await prisma.dataPrincipalRequest.findUnique({
+          where: { id: requestId },
+        });
+        if (reqRecord) {
+          let updatedResolutionNotes = reqRecord.resolutionNotes;
+          try {
+            const parsed = JSON.parse(reqRecord.resolutionNotes || '{}');
+            if (job.jobType === 'APPROVAL_GATED_CORRECTION' && parsed.correction) {
+              parsed.correction.appliedAt = new Date().toISOString();
+              parsed.correction.executedSql = resultMetadata.executedSql;
+              parsed.correction.rowsAffected = resultMetadata.rowsAffected;
+              updatedResolutionNotes = JSON.stringify(parsed);
+            }
+          } catch {}
+
+          const rowsAffected = Number(resultMetadata.rowsAffected || 0);
+          const isCorrection = job.jobType === 'APPROVAL_GATED_CORRECTION';
+          const reasonText = isCorrection
+            ? `In-VPC connector updated ${rowsAffected} database record(s) under DPDP Section 12.`
+            : `In-VPC connector anonymized ${rowsAffected} database record(s) under DPDP Section 12(3).`;
+
+          if (reqRecord.status !== 'COMPLETED') {
+            await prisma.dataPrincipalRequest.update({
+              where: { id: requestId },
+              data: {
+                status: 'COMPLETED',
+                closedAt: new Date(),
+                ...(updatedResolutionNotes !== reqRecord.resolutionNotes
+                  ? { resolutionNotes: updatedResolutionNotes }
+                  : {}),
+              },
+            });
+
+            await prisma.requestStatusEvent.create({
+              data: {
+                requestId,
+                fromStatus: reqRecord.status,
+                toStatus: 'COMPLETED',
+                actorId: connectorId,
+                reason: reasonText,
+              },
+            });
+          } else if (updatedResolutionNotes !== reqRecord.resolutionNotes) {
+            await prisma.dataPrincipalRequest.update({
+              where: { id: requestId },
+              data: { resolutionNotes: updatedResolutionNotes },
+            });
+          }
+
+          await prisma.requestCommunication.create({
+            data: {
+              requestId,
+              channel: 'PORTAL',
+              direction: 'OUTBOUND',
+              sender: 'dpdp-connector',
+              subject: isCorrection
+                ? `Personal Data Updated (${reqRecord.referenceNumber})`
+                : `Personal Data Erasure Completed (${reqRecord.referenceNumber})`,
+              message: isCorrection
+                ? `Your requested corrections have been verified, DPO-approved, and applied live to our database (${rowsAffected} record(s) updated). Updated fields: ${Array.isArray(resultMetadata.updatedFields) ? resultMetadata.updatedFields.join(', ') : 'profile attributes'}.`
+                : `Your Right to Erasure request has been verified, DPO-approved, and executed across our internal database (${rowsAffected} record(s) anonymized).`,
+            },
+          });
+        }
+      }
+    }
+  } catch (syncErr: any) {
+    console.warn('[ConnectorService] Failed to sync request state after job completion:', syncErr.message);
+  }
+
   return updated;
 }
 

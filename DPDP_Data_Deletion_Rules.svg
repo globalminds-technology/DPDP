@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 880" width="100%" height="100%" style="background:#f8fafc; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="108%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0c2340"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="15" y="15" width="1310" height="850" rx="24" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+
+  <!-- TOP HEADER -->
+  <rect x="15" y="15" width="1310" height="88" rx="24" fill="url(#headerGrad)"/>
+  <rect x="15" y="80" width="1310" height="23" fill="url(#headerGrad)"/>
+
+  <!-- Shield Icon -->
+  <g transform="translate(38, 25)">
+    <rect width="60" height="60" rx="14" fill="#2563eb" stroke="#93c5fd" stroke-width="1.5"/>
+    <path d="M30 14 L46 20 V33 C46 43 39 50 30 53 C21 50 14 43 14 33 V20 Z" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5"/>
+    <path d="M25 33 L29 37 L36 28" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Header Text -->
+  <text x="115" y="52" fill="#ffffff" font-size="24" font-weight="800" letter-spacing="-0.5">DPDP Data Deletion Matrix: What to Delete vs. Retain</text>
+  <text x="115" y="74" fill="#93c5fd" font-size="12.5" font-weight="600" letter-spacing="0.5">SECTION 12 RIGHT TO ERASURE &amp; STATUTORY LEGAL EXEMPTIONS</text>
+
+  <g transform="translate(1290, 48)" text-anchor="end">
+    <text x="0" y="0" fill="#f8fafc" font-size="13" font-weight="700">Digital Personal Data Protection Act, 2023</text>
+    <text x="0" y="18" fill="#cbd5e1" font-size="11">Indian Law Retention Guidelines • Section 12(3) &amp; Section 17</text>
+  </g>
+
+  <!-- ================= 2 COLUMN MATRIX ================= -->
+
+  <!-- COLUMN 1: WHAT MUST BE DELETED (GREEN) -->
+  <g transform="translate(35, 125)">
+    <rect width="615" height="490" rx="16" fill="#f0fdf4" stroke="#22c55e" stroke-width="2" filter="url(#shadow)"/>
+    
+    <!-- Title Banner -->
+    <rect x="15" y="14" width="585" height="38" rx="8" fill="#15803d"/>
+    <text x="35" y="38" fill="#ffffff" font-size="13.5" font-weight="800">✅ WHAT MUST BE DELETED UPON CITIZEN REQUEST</text>
+    <text x="585" y="38" text-anchor="end" fill="#bbf7d0" font-size="11" font-weight="700">DPDP Section 12</text>
+
+    <!-- Items List -->
+    <g transform="translate(20, 68)">
+      <!-- Item 1 -->
+      <g transform="translate(0, 0)">
+        <rect width="575" height="74" rx="10" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+        <circle cx="28" cy="37" r="15" fill="#dcfce7"/>
+        <text x="28" y="42" text-anchor="middle" font-size="16">👤</text>
+        <text x="54" y="26" fill="#14532d" font-size="12" font-weight="800">1. Direct Personal Identifiers (PII)</text>
+        <text x="54" y="42" fill="#334155" font-size="10.5">• Customer Full Name, Nicknames, Profile Photos, and Avatars.</text>
+        <text x="54" y="58" fill="#334155" font-size="10.5">• Personal Email addresses, WhatsApp contact numbers, and Home delivery addresses.</text>
+      </g>
+
+      <!-- Item 2 -->
+      <g transform="translate(0, 84)">
+        <rect width="575" height="74" rx="10" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+        <circle cx="28" cy="37" r="15" fill="#dcfce7"/>
+        <text x="28" y="42" text-anchor="middle" font-size="16">📢</text>
+        <text x="54" y="26" fill="#14532d" font-size="12" font-weight="800">2. Marketing &amp; Behavioral Telemetry</text>
+        <text x="54" y="42" fill="#334155" font-size="10.5">• Promotional SMS lists, newsletter marketing preferences, and third-party ad broker profiles.</text>
+        <text x="54" y="58" fill="#334155" font-size="10.5">• Website browsing cookies, in-app telemetry tracking, and personalized recommendation profiles.</text>
+      </g>
+
+      <!-- Item 3 -->
+      <g transform="translate(0, 168)">
+        <rect width="575" height="74" rx="10" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+        <circle cx="28" cy="37" r="15" fill="#dcfce7"/>
+        <text x="28" y="42" text-anchor="middle" font-size="16">🔑</text>
+        <text x="54" y="26" fill="#14532d" font-size="12" font-weight="800">3. Authentication Credentials &amp; Biometrics</text>
+        <text x="54" y="42" fill="#334155" font-size="10.5">• Password hashes, active OAuth tokens, and persistent session cookies.</text>
+        <text x="54" y="58" fill="#334155" font-size="10.5">• Biometric authenticators (fingerprint templates, facial recognition vectors).</text>
+      </g>
+
+      <!-- Item 4 -->
+      <g transform="translate(0, 252)">
+        <rect width="575" height="74" rx="10" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+        <circle cx="28" cy="37" r="15" fill="#dcfce7"/>
+        <text x="28" y="42" text-anchor="middle" font-size="16">📦</text>
+        <text x="54" y="26" fill="#14532d" font-size="12" font-weight="800">4. Concluded Service &amp; Inquiry Records</text>
+        <text x="54" y="42" fill="#334155" font-size="10.5">• Temporary data where the original processing purpose has fully ended.</text>
+        <text x="54" y="58" fill="#334155" font-size="10.5">• General customer support tickets, warranty inquiries (after warranty expiry), and feedback forms.</text>
+      </g>
+
+      <!-- Item 5 -->
+      <g transform="translate(0, 336)">
+        <rect width="575" height="66" rx="10" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.2"/>
+        <circle cx="28" cy="33" r="15" fill="#dcfce7"/>
+        <text x="28" y="38" text-anchor="middle" font-size="16">📋</text>
+        <text x="54" y="25" fill="#14532d" font-size="12" font-weight="800">5. Optional Demographic Data</text>
+        <text x="54" y="42" fill="#334155" font-size="10.5">• Date of birth, gender, marital status, hobbies, and secondary contact details.</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- COLUMN 2: WHAT MUST NOT BE DELETED (RED / AMBER) -->
+  <g transform="translate(685, 125)">
+    <rect width="640" height="490" rx="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+    
+    <!-- Title Banner -->
+    <rect x="15" y="14" width="610" height="38" rx="8" fill="#b45309"/>
+    <text x="35" y="38" fill="#ffffff" font-size="13.5" font-weight="800">🚫 WHAT MUST NOT BE DELETED (STATUTORY EXEMPTIONS)</text>
+    <text x="610" y="38" text-anchor="end" fill="#fde68a" font-size="11" font-weight="700">Sec 12(3) &amp; Prevailing Laws</text>
+
+    <!-- Items List -->
+    <g transform="translate(20, 68)">
+      <!-- Exemption 1 -->
+      <g transform="translate(0, 0)">
+        <rect width="600" height="74" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+        <circle cx="28" cy="37" r="15" fill="#fef3c7"/>
+        <text x="28" y="42" text-anchor="middle" font-size="16">🧾</text>
+        <text x="54" y="24" fill="#92400e" font-size="12" font-weight="800">1. Tax, Invoicing &amp; Payment Ledgers (8 Years Retention)</text>
+        <text x="54" y="40" fill="#334155" font-size="10">• <strong class="text-amber-900">Mandate:</strong> Income Tax Act (Sec. 44AA) &amp; GST Act require preserving financial records for 8 years.</text>
+        <text x="54" y="55" fill="#334155" font-size="10">• Invoice amounts, GSTIN, payment transaction IDs, and receipt dates CANNOT be deleted.</text>
+      </g>
+
+      <!-- Exemption 2 -->
+      <g transform="translate(0, 84)">
+        <rect width="600" height="74" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+        <circle cx="28" cy="37" r="15" fill="#fef3c7"/>
+        <text x="28" y="42" text-anchor="middle" font-size="16">🏦</text>
+        <text x="54" y="24" fill="#92400e" font-size="12" font-weight="800">2. Anti-Money Laundering &amp; KYC (5 Years Retention)</text>
+        <text x="54" y="40" fill="#334155" font-size="10">• <strong class="text-amber-900">Mandate:</strong> Prevention of Money Laundering Act (PMLA, 2002) and RBI/SEBI Master Directions.</text>
+        <text x="54" y="55" fill="#334155" font-size="10">• Verified PAN, Aadhaar logs &amp; bank account proofs must be kept for 5 years after account closure.</text>
+      </g>
+
+      <!-- Exemption 3 -->
+      <g transform="translate(0, 168)">
+        <rect width="600" height="74" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+        <circle cx="28" cy="37" r="15" fill="#fef3c7"/>
+        <text x="28" y="42" text-anchor="middle" font-size="16">⚖️</text>
+        <text x="54" y="24" fill="#92400e" font-size="12" font-weight="800">3. Active Legal Claims, Subpoenas &amp; Court Orders</text>
+        <text x="54" y="40" fill="#334155" font-size="10">• <strong class="text-amber-900">Mandate:</strong> DPDP Section 17(1)(c) &amp; Indian Penal Code Section 204 (Evidence Preservation).</text>
+        <text x="54" y="55" fill="#334155" font-size="10">• Personal data subject to active police investigation, consumer dispute, or arbitration must be retained.</text>
+      </g>
+
+      <!-- Exemption 4 -->
+      <g transform="translate(0, 252)">
+        <rect width="600" height="74" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+        <circle cx="28" cy="37" r="15" fill="#fef3c7"/>
+        <text x="28" y="42" text-anchor="middle" font-size="16">💳</text>
+        <text x="54" y="24" fill="#92400e" font-size="12" font-weight="800">4. Live Contractual Obligations &amp; Outstanding Debt</text>
+        <text x="54" y="40" fill="#334155" font-size="10">• <strong class="text-amber-900">Mandate:</strong> DPDP Section 12(3)(a) — Necessary for performance of a contract.</text>
+        <text x="54" y="55" fill="#334155" font-size="10">• Users with active loans, unpaid balances, open insurance policies, or valid service agreements.</text>
+      </g>
+
+      <!-- Exemption 5 -->
+      <g transform="translate(0, 336)">
+        <rect width="600" height="66" rx="10" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+        <circle cx="28" cy="33" r="15" fill="#fef3c7"/>
+        <text x="28" y="38" text-anchor="middle" font-size="16">🛡️</text>
+        <text x="54" y="24" fill="#92400e" font-size="12" font-weight="800">5. Cyber Security Forensic Logs (180 Days)</text>
+        <text x="54" y="40" fill="#334155" font-size="10">• <strong class="text-amber-900">Mandate:</strong> CERT-In Cyber Security Directions (Section 70B of IT Act).</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ================= BOTTOM ROW: HOW OUR PROJECT HANDLES IT ================= -->
+  <g transform="translate(35, 630)">
+    <rect width="1290" height="155" rx="16" fill="#0f172a" filter="url(#shadow)"/>
+    
+    <!-- Left: DPO Gate -->
+    <g transform="translate(25, 20)">
+      <rect width="400" height="115" rx="10" fill="#1e293b" stroke="#334155"/>
+      <text x="20" y="30" fill="#fbbf24" font-size="13" font-weight="800">⚖️ The DPO Dual-Approval Legal Gate</text>
+      <text x="20" y="52" fill="#e2e8f0" font-size="10.5">The Data Protection Officer (DPO) must formally evaluate:</text>
+      <text x="20" y="70" fill="#94a3b8" font-size="10">• Does the citizen have active loans, unpaid bills, or ongoing disputes?</text>
+      <text x="20" y="85" fill="#94a3b8" font-size="10">• Has the mandatory 8-year tax / 5-year AML retention window expired?</text>
+      <text x="20" y="103" fill="#38bdf8" font-size="10" font-weight="700">If exemptions apply ➔ Request is legally REJECTED under Sec. 12(3).</text>
+    </g>
+
+    <!-- Right: SQL Masking Snippet -->
+    <g transform="translate(445, 20)">
+      <rect width="820" height="115" rx="10" fill="#020617" stroke="#1e293b"/>
+      <div xmlns="http://www.w3.org/1999/xhtml">
+        <text x="20" y="26" fill="#4ade80" font-size="11" font-family="monospace" font-weight="bold">&gt;_ TECHNICAL SOLUTION: Selective SQL Anonymization (Never Hard Delete Primary Keys)</text>
+        <text x="20" y="46" fill="#94a3b8" font-size="10.5" font-family="monospace">UPDATE "customer_accounts"</text>
+        <text x="20" y="62" fill="#38bdf8" font-size="10.5" font-family="monospace">SET full_name = '[ERASED_UNDER_DPDP_SEC_12]',</text>
+        <text x="20" y="78" fill="#38bdf8" font-size="10.5" font-family="monospace">    email = CONCAT('erased-', gen_random_uuid(), '@erased.dpdp.local'), phone_number = NULL, pan_number = NULL</text>
+        <text x="20" y="96" fill="#e2e8f0" font-size="10.5" font-family="monospace"><tspan fill="#f59e0b">WHERE "email" = $1;</tspan>  <tspan fill="#64748b">-- Personal PII is wiped; Financial ledger integrity is preserved!</tspan></text>
+      </div>
+    </g>
+  </g>
+
+  <!-- ================= FOOTER BANNER ================= -->
+  <g transform="translate(15, 800)">
+    <rect width="1310" height="65" rx="14" fill="#1e3a8a"/>
+    <circle cx="40" cy="32" r="14" fill="#3b82f6"/>
+    <text x="40" y="37" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">💡</text>
+    <text x="68" y="28" fill="#ffffff" font-size="12.5" font-weight="700">
+      Golden Compliance Rule for DPDP: Never hard-delete relational records if other Indian laws require their retention.
+    </text>
+    <text x="68" y="48" fill="#93c5fd" font-size="11">
+      Always apply Selective Field Masking &amp; Anonymization to wipe personal PII while preserving immutable tax, KYC &amp; audit trails.
+    </text>
+  </g>
+
+</svg>

@@ -72,3 +72,31 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ item }, { status: 201 });
 }
 
+export async function DELETE(req: NextRequest) {
+  const { session, errorResponse } = await authorizeUser('INVENTORY_MANAGE');
+  if (errorResponse) return errorResponse;
+
+  const url = new URL(req.url);
+  const id = url.searchParams.get('id');
+  if (!id) {
+    return NextResponse.json({ error: 'Missing item id' }, { status: 400 });
+  }
+
+  await prisma.dataInventoryItem.deleteMany({
+    where: { id, organizationId: session.organizationId },
+  });
+
+  await logAuditEvent({
+    organizationId: session.organizationId,
+    actorType: 'USER',
+    actorId: session.userId,
+    actorEmail: session.email,
+    action: 'INVENTORY.ITEM_DELETE',
+    targetType: 'DATA_INVENTORY_ITEM',
+    targetId: id,
+    outcome: 'SUCCESS',
+  });
+
+  return NextResponse.json({ success: true });
+}
+

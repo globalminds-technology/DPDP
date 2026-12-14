@@ -34,12 +34,17 @@ export default function NoticesAndConsentPage() {
         fetch('/api/v1/notices'),
         fetch('/api/v1/consent-events'),
       ]);
-      const [notData, conData] = await Promise.all([notRes.json(), conRes.json()]);
-      setNotices(notData.notices || []);
-      setConsentEvents(conData.events || []);
-      if (notData.notices?.length > 0 && !selectedNotice) {
+      const [notData, conData] = await Promise.all([
+        notRes.ok ? notRes.json().catch(() => ({})) : Promise.resolve({}),
+        conRes.ok ? conRes.json().catch(() => ({})) : Promise.resolve({}),
+      ]);
+      setNotices(notData?.notices || []);
+      setConsentEvents(conData?.events || []);
+      if (notData?.notices?.length > 0 && !selectedNotice) {
         setSelectedNotice(notData.notices[0]);
       }
+    } catch {
+      // Ignore transient/aborted network errors
     } finally {
       setLoading(false);
     }
@@ -245,7 +250,7 @@ export default function NoticesAndConsentPage() {
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Language</label>
+                <label className="block font-medium text-slate-700 mb-1">Language (DPDP Sec. 5(3) Tag)</label>
                 <select
                   value={noticeLang}
                   onChange={(e) => setNoticeLang(e.target.value)}
@@ -258,6 +263,9 @@ export default function NoticesAndConsentPage() {
                   <option value="kn">Kannada (kn)</option>
                   <option value="bn">Bengali (bn)</option>
                 </select>
+                <p className="text-[10px] text-slate-500 mt-1">
+                  Labels the language of the notice text you enter below. Published notices appear on your Citizen Portal (`/portal/[slug]`).
+                </p>
               </div>
 
               <div>

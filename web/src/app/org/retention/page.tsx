@@ -28,9 +28,14 @@ export default function RetentionManagementPage() {
         fetch('/api/v1/retention-policies'),
         fetch('/api/v1/retention-reviews'),
       ]);
-      const [polData, revData] = await Promise.all([polRes.json(), revRes.json()]);
-      setPolicies(polData.policies || []);
-      setReviews(revData.reviews || []);
+      const [polData, revData] = await Promise.all([
+        polRes.ok ? polRes.json().catch(() => ({})) : Promise.resolve({}),
+        revRes.ok ? revRes.json().catch(() => ({})) : Promise.resolve({}),
+      ]);
+      setPolicies(polData?.policies || []);
+      setReviews(revData?.reviews || []);
+    } catch {
+      // Ignore transient/aborted network errors
     } finally {
       setLoading(false);
     }

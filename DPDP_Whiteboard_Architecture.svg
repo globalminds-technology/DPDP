@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" width="1600" height="920" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="navyHdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B3B75"/>
+      <stop offset="100%" stop-color="#1D63DC"/>
+    </linearGradient>
+    <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1D63DC"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrSlate" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#475569"/>
+    </marker>
+    <filter id="cardSh" x="-2%" y="-4%" width="104%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="920" fill="#F4F7FB"/>
+
+  <!-- Top Header -->
+  <rect x="0" y="0" width="1600" height="72" fill="#FFFFFF"/>
+  <line x1="0" y1="72" x2="1600" y2="72" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M40 16 L60 22 L60 37 C60 48 51 55 40 59 C29 55 20 48 20 37 L20 22 Z" fill="#1D63DC"/>
+  <text x="74" y="44" font-size="22" font-weight="800" fill="#0B3B75">DPDPGuard</text>
+  <line x1="215" y1="18" x2="215" y2="54" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="234" y="44" font-size="23" font-weight="800" fill="#0F172A">DPDP Compliance Platform — Marketplace &amp; VPC Architecture</text>
+  <rect x="1340" y="18" width="235" height="36" rx="18" fill="#16A34A"/>
+  <text x="1457" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">High-Level Layout</text>
+
+  <!-- ==================== LEFT: AWS PORTAL / MARKETPLACE -> TENANT -> USERS ==================== -->
+  <!-- Marketplace / AWS Portal -->
+  <rect x="28" y="150" width="210" height="210" rx="18" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2" filter="url(#cardSh)"/>
+  <rect x="28" y="150" width="210" height="44" rx="18" fill="#FFFBEB"/>
+  <text x="133" y="178" text-anchor="middle" font-size="14" font-weight="800" fill="#B45309">AWS / Marketplace</text>
+  <text x="133" y="220" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">DPDP SaaS</text>
+  <text x="133" y="242" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">Subscription</text>
+  <text x="133" y="274" text-anchor="middle" font-size="11.5" fill="#475569">• Customer subscribes</text>
+  <text x="133" y="295" text-anchor="middle" font-size="11.5" fill="#475569">• Auto-redirect to /register</text>
+  <text x="133" y="316" text-anchor="middle" font-size="11.5" fill="#475569">• Provisions org &amp; portal</text>
+
+  <!-- Arrow Marketplace -> Tenant -->
+  <line x1="238" y1="255" x2="288" y2="255" stroke="#1D63DC" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+
+  <!-- Tenant Box -->
+  <rect x="296" y="185" width="160" height="140" rx="14" fill="#EFF6FF" stroke="#1D63DC" stroke-width="2" filter="url(#cardSh)"/>
+  <text x="376" y="218" text-anchor="middle" font-size="15" font-weight="800" fill="#1E3A8A">Tenant</text>
+  <text x="376" y="240" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2563EB">(Organization)</text>
+  <text x="376" y="268" text-anchor="middle" font-size="11" fill="#334155">Isolated workspace</text>
+  <text x="376" y="286" text-anchor="middle" font-size="11" fill="#334155">Dedicated /portal/[slug]</text>
+  <text x="376" y="304" text-anchor="middle" font-size="11" fill="#334155">Neon DB isolation</text>
+
+  <!-- Arrow Tenant -> Users -->
+  <line x1="456" y1="255" x2="506" y2="255" stroke="#1D63DC" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+
+  <!-- Users Box -->
+  <rect x="514" y="170" width="170" height="170" rx="14" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2" filter="url(#cardSh)"/>
+  <text x="599" y="202" text-anchor="middle" font-size="15" font-weight="800" fill="#4C1D95">Users</text>
+  <text x="599" y="226" text-anchor="middle" font-size="11.5" fill="#334155">• Org Admin</text>
+  <text x="599" y="246" text-anchor="middle" font-size="11.5" fill="#334155">• DPO &amp; Handler</text>
+  <text x="599" y="266" text-anchor="middle" font-size="11.5" fill="#334155">• Privacy Officer</text>
+  <text x="599" y="286" text-anchor="middle" font-size="11.5" fill="#334155">• Auditor</text>
+  <text x="599" y="306" text-anchor="middle" font-size="11.5" fill="#059669" font-weight="700">• Citizen (/portal)</text>
+
+  <!-- ==================== TOP RIGHT: SAAS CONTROLLER + TENANT PORTAL ==================== -->
+  <rect x="740" y="98" width="380" height="106" rx="14" fill="url(#navyHdr)" filter="url(#cardSh)"/>
+  <text x="930" y="128" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">SaaS Controller (Platform Admin)</text>
+  <text x="930" y="152" text-anchor="middle" font-size="12" fill="#BFDBFE">• Multi-Tenant Oversight &amp; Governance</text>
+  <text x="930" y="172" text-anchor="middle" font-size="12" fill="#BFDBFE">• Global SLA Health, Neon DB &amp; Audit Ledger</text>
+  <text x="930" y="192" text-anchor="middle" font-size="12" fill="#BFDBFE">• Job Queue &amp; PII Data Map Cache</text>
+
+  <line x1="1120" y1="151" x2="1174" y2="151" stroke="#1D63DC" stroke-width="2.5"/>
+
+  <rect x="1174" y="98" width="396" height="106" rx="14" fill="#FFFFFF" stroke="#1D63DC" stroke-width="2" filter="url(#cardSh)"/>
+  <rect x="1174" y="98" width="396" height="36" rx="14" fill="#EFF6FF"/>
+  <text x="1372" y="122" text-anchor="middle" font-size="15" font-weight="800" fill="#1E3A8A">Tenant Portal (/org/* &amp; /portal/[slug])</text>
+  <text x="1372" y="154" text-anchor="middle" font-size="12" fill="#334155">• Notices, Consent SDK, Sec. 12/13 Requests</text>
+  <text x="1372" y="174" text-anchor="middle" font-size="12" fill="#334155">• Fake-Request Check (0-Match Block)</text>
+  <text x="1372" y="194" text-anchor="middle" font-size="12" fill="#334155">• Connector Hub &amp; MACHINE_TOKEN Setup</text>
+
+  <!-- Arrow from Users to Tenant Portal / SaaS Controller -->
+  <line x1="684" y1="220" x2="736" y2="165" stroke="#1D63DC" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+
+  <!-- ==================== MAIN RIGHT BOX: CUSTOMER VPC ==================== -->
+  <rect x="740" y="230" width="830" height="585" rx="20" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" filter="url(#cardSh)"/>
+  <rect x="740" y="230" width="830" height="44" rx="20" fill="#ECFDF5"/>
+  <text x="770" y="258" font-size="16" font-weight="800" fill="#065F46">Customer Private VPC (Isolated Network • Zero Inbound Ports)</text>
+
+  <!-- Outbound Arrow from SaaS Controller into VPC Gateway -->
+  <line x1="684" y1="290" x2="778" y2="338" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+  <text x="688" y="348" font-size="11" font-weight="700" fill="#065F46">Outbound HTTPS</text>
+  <text x="688" y="363" font-size="11" font-weight="700" fill="#065F46">(MACHINE_TOKEN)</text>
+
+  <!-- Gateway & Connector Node inside VPC -->
+  <rect x="786" y="296" width="330" height="96" rx="12" fill="#ECFEFF" stroke="#0891B2" stroke-width="2"/>
+  <text x="951" y="324" text-anchor="middle" font-size="14" font-weight="800" fill="#155E75">DPDP Gateway / Connector</text>
+  <text x="951" y="346" text-anchor="middle" font-size="11.5" fill="#334155">Polls SaaS Job Queue every 5s</text>
+  <text x="951" y="364" text-anchor="middle" font-size="11.5" fill="#334155">15s Heartbeat (ONLINE / OFFLINE)</text>
+  <text x="951" y="382" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0E7490">bcrypt Token + Allowlisted SQL</text>
+
+  <!-- Arrow Gateway -> Connector Server -->
+  <line x1="1116" y1="344" x2="1174" y2="344" stroke="#0891B2" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+
+  <!-- Server (EC2 / Container + .env) inside VPC -->
+  <rect x="1182" y="296" width="348" height="96" rx="12" fill="#EFF6FF" stroke="#1D63DC" stroke-width="2"/>
+  <text x="1356" y="324" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">EC2 / Container Server (+ .env)</text>
+  <text x="1356" y="346" text-anchor="middle" font-size="11.5" fill="#334155">Runs Node.js / TypeScript Agent</text>
+  <text x="1356" y="364" text-anchor="middle" font-size="11.5" fill="#334155">TARGET_POSTGRES_URL stays private</text>
+  <text x="1356" y="382" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">Indexed Lookup &amp; ID-Linked Erasure</text>
+
+  <!-- Central Hub Line down from Server to 3 Subnets/Targets -->
+  <line x1="1356" y1="392" x2="1356" y2="462" stroke="#1D63DC" stroke-width="2.5"/>
+  <line x1="910" y1="462" x2="1420" y2="462" stroke="#1D63DC" stroke-width="2.5"/>
+  <line x1="910" y1="462" x2="910" y2="508" stroke="#1D63DC" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+  <line x1="1165" y1="462" x2="1165" y2="508" stroke="#475569" stroke-width="2.5" marker-end="url(#arrSlate)"/>
+  <line x1="1420" y1="462" x2="1420" y2="508" stroke="#475569" stroke-width="2.5" marker-end="url(#arrSlate)"/>
+
+  <!-- Target 1: DB (Live) -->
+  <rect x="780" y="514" width="250" height="240" rx="14" fill="#F8FAFC" stroke="#1D63DC" stroke-width="2"/>
+  <rect x="780" y="514" width="250" height="36" rx="14" fill="#1D63DC"/>
+  <text x="905" y="537" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Database (Live Now)</text>
+  <text x="905" y="576" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">PostgreSQL &amp; MySQL</text>
+  <text x="905" y="602" text-anchor="middle" font-size="11.5" fill="#334155">• customer_accounts PII</text>
+  <text x="905" y="624" text-anchor="middle" font-size="11.5" fill="#334155">• Saved PII Data Map</text>
+  <text x="905" y="646" text-anchor="middle" font-size="11.5" fill="#334155">• Indexed Email Search</text>
+  <text x="905" y="668" text-anchor="middle" font-size="11.5" fill="#334155">• Live Sec. 12 Update/Erase</text>
+  <rect x="815" y="692" width="180" height="28" rx="8" fill="#DCFCE7"/>
+  <text x="905" y="711" text-anchor="middle" font-size="11.5" font-weight="800" fill="#166534">ACTIVE IN VPC SUBNET</text>
+
+  <!-- Target 2: Folders / Storage (Planned) -->
+  <rect x="1045" y="514" width="240" height="240" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8"/>
+  <rect x="1045" y="514" width="240" height="36" rx="14" fill="#475569"/>
+  <text x="1165" y="537" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Folders / Object Storage</text>
+  <text x="1165" y="576" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">S3 / File Shares</text>
+  <text x="1165" y="602" text-anchor="middle" font-size="11.5" fill="#475569">• KYC PDFs &amp; Documents</text>
+  <text x="1165" y="624" text-anchor="middle" font-size="11.5" fill="#475569">• Bucket / Folder Scans</text>
+  <text x="1165" y="646" text-anchor="middle" font-size="11.5" fill="#475569">• Automated File Purge</text>
+  <rect x="1080" y="692" width="170" height="28" rx="8" fill="#FEF3C7"/>
+  <text x="1165" y="711" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400E">NEXT ADAPTER PHASE</text>
+
+  <!-- Target 3: Cloud / Internal Apps -->
+  <rect x="1300" y="514" width="240" height="240" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.8"/>
+  <rect x="1300" y="514" width="240" height="36" rx="14" fill="#475569"/>
+  <text x="1420" y="537" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">Cloud / Internal Apps</text>
+  <text x="1420" y="576" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">CRM / HRMS / Billing</text>
+  <text x="1420" y="602" text-anchor="middle" font-size="11.5" fill="#475569">• Customer &amp; Employee Apps</text>
+  <text x="1420" y="624" text-anchor="middle" font-size="11.5" fill="#475569">• REST / Webhook Adapters</text>
+  <text x="1420" y="646" text-anchor="middle" font-size="11.5" fill="#475569">• Consent Withdrawal Sync</text>
+  <rect x="1335" y="692" width="170" height="28" rx="8" fill="#E0E7FF"/>
+  <text x="1420" y="711" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3730A3">ADAPTER EXTENSIBLE</text>
+
+  <!-- Bottom Flow Legend on Left -->
+  <rect x="28" y="400" width="656" height="415" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#cardSh)"/>
+  <rect x="28" y="400" width="656" height="40" rx="16" fill="#EFF6FF"/>
+  <text x="50" y="426" font-size="14" font-weight="800" fill="#1E3A8A">How Data Moves in This Layout (End-to-End)</text>
+  <text x="50" y="468" font-size="13" font-weight="700" fill="#0F172A">1. Onboarding:</text>
+  <text x="165" y="468" font-size="12.5" fill="#334155">Customer subscribes via Marketplace → registers Tenant &amp; Users.</text>
+  <text x="50" y="502" font-size="13" font-weight="700" fill="#0F172A">2. VPC Setup:</text>
+  <text x="165" y="502" font-size="12.5" fill="#334155">IT enrolls Connector → puts .env on EC2 inside Customer VPC.</text>
+  <text x="50" y="536" font-size="13" font-weight="700" fill="#0F172A">3. PII Map:</text>
+  <text x="165" y="536" font-size="12.5" fill="#334155">Connector runs Discovery once → caches PII table map on SaaS.</text>
+  <text x="50" y="570" font-size="13" font-weight="700" fill="#0F172A">4. Citizen Flow:</text>
+  <text x="165" y="570" font-size="12.5" fill="#334155">Citizen views Notices &amp; submits Sec. 12 request on /portal/[slug].</text>
+  <text x="50" y="604" font-size="13" font-weight="700" fill="#0F172A">5. Fake Check:</text>
+  <text x="165" y="604" font-size="12.5" fill="#334155">Indexed DB scan checks match; 0 rows = flagged &amp; blocked.</text>
+  <text x="50" y="638" font-size="13" font-weight="700" fill="#0F172A">6. Execution:</text>
+  <text x="165" y="638" font-size="12.5" fill="#334155">KYC Verified + DPO Approved → Connector runs live SQL in VPC.</text>
+  <text x="50" y="672" font-size="13" font-weight="700" fill="#0F172A">7. Audit Proof:</text>
+  <text x="165" y="672" font-size="12.5" fill="#334155">Completion synced to Audit Ledger &amp; Citizen Request status.</text>
+
+  <rect x="48" y="704" width="616" height="88" rx="12" fill="#ECFDF5" stroke="#86EFAC"/>
+  <text x="68" y="730" font-size="13" font-weight="800" fill="#065F46">Security Guarantee</text>
+  <text x="68" y="753" font-size="12" fill="#047857">• DB sits in a Private Subnet with zero public IP exposure.</text>
+  <text x="68" y="774" font-size="12" fill="#047857">• EC2 Connector makes outbound HTTPS calls only (no inbound firewall ports).</text>
+
+  <!-- Bottom Footer -->
+  <rect x="28" y="840" width="1542" height="54" rx="12" fill="url(#navyHdr)"/>
+  <text x="800" y="872" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">DPDPGuard Zero-Trust Architecture: Marketplace Onboarding • SaaS Control Plane • Private Customer VPC Execution</text>
+</svg>

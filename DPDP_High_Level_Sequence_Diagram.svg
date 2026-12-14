@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1040" width="1600" height="1040" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="hdrBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B3B75"/>
+      <stop offset="100%" stop-color="#1D63DC"/>
+    </linearGradient>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1D63DC"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrowSlate" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#475569"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-4%" width="104%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="1040" fill="#F4F7FB"/>
+
+  <!-- Top Header -->
+  <rect x="0" y="0" width="1600" height="72" fill="#FFFFFF"/>
+  <line x1="0" y1="72" x2="1600" y2="72" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M40 16 L60 22 L60 37 C60 48 51 55 40 59 C29 55 20 48 20 37 L20 22 Z" fill="#1D63DC"/>
+  <text x="74" y="44" font-size="22" font-weight="800" fill="#0B3B75">DPDPGuard</text>
+  <line x1="215" y1="18" x2="215" y2="54" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="234" y="44" font-size="23" font-weight="800" fill="#0F172A">High-Level Sequence Diagram — End-to-End DPDP Lifecycle</text>
+  <rect x="1335" y="18" width="240" height="36" rx="18" fill="#16A34A"/>
+  <text x="1455" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Zero-Trust Workflow (v2.0)</text>
+
+  <!-- 5 Actor Headers -->
+  <rect x="60" y="92" width="220" height="54" rx="10" fill="#EFF6FF" stroke="#1D63DC" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="170" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">Citizen</text>
+  <text x="170" y="135" text-anchor="middle" font-size="11.5" fill="#2563EB">(Data Principal)</text>
+
+  <rect x="350" y="92" width="240" height="54" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="470" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#4C1D95">Org Team (Customer)</text>
+  <text x="470" y="135" text-anchor="middle" font-size="11.5" fill="#6D28D9">Org Admin • Handler • DPO</text>
+
+  <rect x="670" y="92" width="260" height="54" rx="10" fill="url(#hdrBlue)" filter="url(#shadow)"/>
+  <text x="800" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">DPDP SaaS Platform</text>
+  <text x="800" y="135" text-anchor="middle" font-size="11.5" fill="#BFDBFE">Next.js + NestJS + Neon DB</text>
+
+  <rect x="1010" y="92" width="220" height="54" rx="10" fill="#F8FAFC" stroke="#475569" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="1120" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">Platform Admin</text>
+  <text x="1120" y="135" text-anchor="middle" font-size="11.5" fill="#475569">Multi-Tenant Governance</text>
+
+  <rect x="1310" y="92" width="240" height="54" rx="10" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="1430" y="116" text-anchor="middle" font-size="14" font-weight="800" fill="#065F46">In-VPC Connector &amp; DB</text>
+  <text x="1430" y="135" text-anchor="middle" font-size="11.5" fill="#059669">Private Subnet (pg / mysql2)</text>
+
+  <!-- Vertical Lifelines -->
+  <line x1="170" y1="146" x2="170" y2="965" stroke="#93C5FD" stroke-width="2" stroke-dasharray="6,6"/>
+  <line x1="470" y1="146" x2="470" y2="965" stroke="#C4B5FD" stroke-width="2" stroke-dasharray="6,6"/>
+  <line x1="800" y1="146" x2="800" y2="965" stroke="#93C5FD" stroke-width="2.5" stroke-dasharray="6,6"/>
+  <line x1="1120" y1="146" x2="1120" y2="965" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,6"/>
+  <line x1="1430" y1="146" x2="1430" y2="965" stroke="#86EFAC" stroke-width="2" stroke-dasharray="6,6"/>
+
+  <!-- PHASE 1 BAND -->
+  <rect x="30" y="162" width="1540" height="122" rx="10" fill="#FFFFFF" fill-opacity="0.7" stroke="#CBD5E1"/>
+  <rect x="30" y="162" width="240" height="24" rx="6" fill="#0B3B75"/>
+  <text x="42" y="178" font-size="11.5" font-weight="800" fill="#FFFFFF">PHASE 1: Onboarding &amp; Governance</text>
+
+  <!-- Step 1 -->
+  <line x1="470" y1="205" x2="792" y2="205" stroke="#1D63DC" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <text x="635" y="198" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">1. Register Company (/register) &amp; Publish Notices (/org/notices)</text>
+
+  <!-- Step 2 -->
+  <line x1="800" y1="234" x2="1112" y2="234" stroke="#475569" stroke-width="2" marker-end="url(#arrowSlate)"/>
+  <text x="960" y="227" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">2. Auto-attach PLATFORM_ADMIN oversight</text>
+
+  <!-- Step 3 -->
+  <line x1="1120" y1="264" x2="808" y2="264" stroke="#475569" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowSlate)"/>
+  <text x="960" y="257" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">3. Monitor tenant SLA health &amp; audit posture</text>
+
+  <!-- PHASE 2 BAND -->
+  <rect x="30" y="296" width="1540" height="148" rx="10" fill="#FFFFFF" fill-opacity="0.7" stroke="#A7F3D0"/>
+  <rect x="30" y="296" width="280" height="24" rx="6" fill="#059669"/>
+  <text x="42" y="312" font-size="11.5" font-weight="800" fill="#FFFFFF">PHASE 2: Zero-Trust VPC Pairing &amp; PII Map</text>
+
+  <!-- Step 4 -->
+  <line x1="470" y1="340" x2="792" y2="340" stroke="#1D63DC" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <text x="635" y="333" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">4. Enroll Connector (/org/connectors) → Issue bcrypt MACHINE_TOKEN</text>
+
+  <!-- Step 5 -->
+  <line x1="1430" y1="372" x2="808" y2="372" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <text x="1115" y="365" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">5. Outbound HTTPS Heartbeat (15s) → Status: ONLINE &amp; HEALTHY</text>
+
+  <!-- Step 6 -->
+  <line x1="470" y1="402" x2="792" y2="402" stroke="#1D63DC" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="635" y="395" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1E3A8A">6. Trigger Schema Discovery (DISCOVERY)</text>
+
+  <!-- Step 7 -->
+  <line x1="1430" y1="428" x2="808" y2="428" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <text x="1115" y="421" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">7. Scan DB once → Persist PII Data Map (piiTables) on SaaS</text>
+
+  <!-- PHASE 3 BAND -->
+  <rect x="30" y="456" width="1540" height="254" rx="10" fill="#FFFFFF" fill-opacity="0.7" stroke="#93C5FD"/>
+  <rect x="30" y="456" width="320" height="24" rx="6" fill="#1D63DC"/>
+  <text x="42" y="472" font-size="11.5" font-weight="800" fill="#FFFFFF">PHASE 3: Citizen Request &amp; Fake-Request Check</text>
+
+  <!-- Step 8 -->
+  <line x1="170" y1="502" x2="792" y2="502" stroke="#1D63DC" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <text x="480" y="495" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">8. View Notice &amp; Submit Sec. 12 Request (/portal/[slug])</text>
+
+  <!-- Step 9 -->
+  <line x1="470" y1="534" x2="792" y2="534" stroke="#1D63DC" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <text x="635" y="527" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">9. Click "Scan Database Records" (READ_ONLY_SEARCH)</text>
+
+  <!-- Step 10 -->
+  <line x1="1430" y1="566" x2="808" y2="566" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <text x="1115" y="559" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">10. Poll job → Hit PII Map + Indexed Lookup (LOWER(email) = LOWER($1))</text>
+
+  <!-- Alt Box: Fake vs Real -->
+  <rect x="130" y="582" width="1340" height="114" rx="8" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.5"/>
+  <rect x="130" y="582" width="195" height="22" rx="6" fill="#DC2626"/>
+  <text x="142" y="597" font-size="11" font-weight="800" fill="#FFFFFF">IF 0 RECORDS FOUND (FAKE)</text>
+  <line x1="800" y1="622" x2="478" y2="622" stroke="#DC2626" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <text x="640" y="615" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">Flagged as Potential Fake • Block Correction/Erasure Execution</text>
+  <line x1="470" y1="648" x2="792" y2="648" stroke="#DC2626" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <text x="635" y="641" text-anchor="middle" font-size="11.5" font-weight="700" fill="#991B1B">Click "Reject as Fake / No Record Found" → Request REJECTED</text>
+  <rect x="145" y="660" width="1310" height="26" rx="5" fill="#ECFDF5" stroke="#86EFAC"/>
+  <text x="800" y="677" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">ELSE (≥ 1 Record Found with Sec. 8 Masking): Proceed to Dual-Approval &amp; Live Execution below ↓</text>
+
+  <!-- PHASE 4 BAND -->
+  <rect x="30" y="722" width="1540" height="236" rx="10" fill="#FFFFFF" fill-opacity="0.7" stroke="#86EFAC"/>
+  <rect x="30" y="722" width="330" height="24" rx="6" fill="#16A34A"/>
+  <text x="42" y="738" font-size="11.5" font-weight="800" fill="#FFFFFF">PHASE 4: Dual Approval, Live SQL &amp; Audit</text>
+
+  <!-- Step 11 -->
+  <line x1="470" y1="768" x2="792" y2="768" stroke="#1D63DC" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <text x="635" y="761" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">11. Mark KYC VERIFIED + DPO APPROVED → Dispatch Sec. 12 Job</text>
+
+  <!-- Step 12 -->
+  <line x1="800" y1="802" x2="1422" y2="802" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <text x="1115" y="795" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">12. Connector polls APPROVAL_GATED_CORRECTION / ERASURE</text>
+
+  <!-- Step 13 (Self box on Connector) -->
+  <rect x="1280" y="814" width="276" height="46" rx="8" fill="#ECFDF5" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="1418" y="833" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">13. BEGIN/COMMIT Live SQL on Customer DB</text>
+  <text x="1418" y="850" text-anchor="middle" font-size="11" fill="#047857">Update or Customer-ID Cascaded Erasure</text>
+
+  <!-- Step 14 -->
+  <line x1="1430" y1="884" x2="808" y2="884" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <text x="1115" y="877" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">14. Report COMPLETED + rowsAffected → Immutable Audit Ledger</text>
+
+  <!-- Step 15 -->
+  <line x1="800" y1="922" x2="178" y2="922" stroke="#1D63DC" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrowBlue)"/>
+  <text x="485" y="915" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A8A">15. Update Request Status → COMPLETED &amp; Notify Citizen (/portal/[slug])</text>
+
+  <!-- Bottom Summary Banner -->
+  <rect x="30" y="974" width="1540" height="44" rx="10" fill="url(#hdrBlue)"/>
+  <text x="800" y="1001" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">End-to-End Zero-Trust Flow: Private DB credentials stay inside the customer VPC while fake requests are blocked before execution.</text>
+</svg>

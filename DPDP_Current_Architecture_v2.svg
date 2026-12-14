@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1020" width="1600" height="1020" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="hdrBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B3B75"/>
+      <stop offset="100%" stop-color="#14539A"/>
+    </linearGradient>
+    <linearGradient id="bandLabel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D478A"/>
+      <stop offset="100%" stop-color="#093466"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-2%" y="-4%" width="104%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="1020" fill="#F4F7FB"/>
+
+  <!-- Top Header -->
+  <rect x="0" y="0" width="1600" height="76" fill="#FFFFFF"/>
+  <line x1="0" y1="76" x2="1600" y2="76" stroke="#CBD5E1" stroke-width="1.5"/>
+  <!-- Shield Icon -->
+  <path d="M44 18 L66 25 L66 41 C66 53 56 61 44 65 C32 61 22 53 22 41 L22 25 Z" fill="#1D63DC"/>
+  <rect x="38" y="37" width="12" height="10" rx="2" fill="#FFFFFF"/>
+  <path d="M40 37 V33 A4 4 0 0 1 48 33 V37" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="80" y="38" font-size="22" font-weight="800" fill="#0B3B75">DPDPGuard</text>
+  <text x="80" y="57" font-size="11.5" font-weight="600" fill="#64748B">Digital Personal Data Protection Platform</text>
+
+  <line x1="365" y1="16" x2="365" y2="60" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="388" y="38" font-size="24" font-weight="800" fill="#0F172A">Current DPDP Compliance Platform Architecture</text>
+  <text x="388" y="58" font-size="13" font-weight="500" fill="#475569">Zero-Trust  •  Multi-Tenant SaaS  •  In-VPC Data Connector  •  PII Data Mapping  •  Live Sec. 12 Execution</text>
+
+  <rect x="1370" y="20" width="205" height="36" rx="18" fill="#16A34A"/>
+  <text x="1472" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Current Architecture (v2.0)</text>
+
+  <!-- ==================== LAYER 1: MULTI-PORTAL SAAS LAYER ==================== -->
+  <rect x="24" y="94" width="170" height="196" rx="12" fill="url(#bandLabel)" filter="url(#cardShadow)"/>
+  <text x="109" y="168" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">Multi-Portal</text>
+  <text x="109" y="190" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">SaaS Layer</text>
+  <text x="109" y="216" text-anchor="middle" font-size="11.5" fill="#BFDBFE">7-Role RBAC, JWT</text>
+  <text x="109" y="233" text-anchor="middle" font-size="11.5" fill="#BFDBFE">Multi-Tenant Isolation</text>
+
+  <!-- Portal 1: Platform Admin -->
+  <rect x="210" y="94" width="322" height="196" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="210" y="94" width="322" height="44" rx="12" fill="#EFF6FF"/>
+  <text x="228" y="114" font-size="14" font-weight="800" fill="#1E3A8A">Platform Admin Portal</text>
+  <text x="228" y="130" font-size="11" font-weight="600" fill="#2563EB">Platform Owner (Global Oversight)</text>
+  <text x="228" y="162" font-size="12" fill="#334155">• Multi-tenant organization oversight</text>
+  <text x="228" y="186" font-size="12" fill="#334155">• Global SLA &amp; compliance health</text>
+  <text x="228" y="210" font-size="12" fill="#334155">• Cross-tenant connector telemetry</text>
+  <text x="228" y="234" font-size="12" fill="#334155">• Auto-attached oversight on /register</text>
+  <text x="228" y="258" font-size="12" fill="#334155">• Marketplace tenant governance</text>
+
+  <!-- Portal 2: Organization Workspace -->
+  <rect x="548" y="94" width="340" height="196" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="548" y="94" width="340" height="44" rx="12" fill="#F5F3FF"/>
+  <text x="566" y="114" font-size="14" font-weight="800" fill="#4C1D95">Organization Workspace</text>
+  <text x="566" y="130" font-size="11" font-weight="600" fill="#7C3AED">Org Admin, DPO, Privacy Officer, Handler, Auditor</text>
+  <text x="566" y="162" font-size="12" fill="#334155">• Multilingual Notices &amp; Purposes (Sec. 5)</text>
+  <text x="566" y="186" font-size="12" fill="#334155">• Web Consent Banner SDK (/org/consent-banner)</text>
+  <text x="566" y="210" font-size="12" fill="#334155">• Rights &amp; Grievances (Sec. 12/13 Dual Approval)</text>
+  <text x="566" y="234" font-size="12" fill="#334155">• Retention Dry-Runs, DPIA (Sec. 10), Vendors (Sec. 8)</text>
+  <text x="566" y="258" font-size="12" fill="#334155">• Breach Mgmt (72h), Children's Data (Sec. 9), Reports</text>
+
+  <!-- Portal 3: Public Citizen Portal -->
+  <rect x="904" y="94" width="330" height="196" rx="12" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="904" y="94" width="330" height="44" rx="12" fill="#ECFDF5"/>
+  <text x="922" y="114" font-size="14" font-weight="800" fill="#065F46">Public Citizen Portal</text>
+  <text x="922" y="130" font-size="11" font-weight="600" fill="#059669">/portal/[slug] (Data Principal)</text>
+  <text x="922" y="162" font-size="12" fill="#334155">• Live published multilingual Privacy Notices</text>
+  <text x="922" y="186" font-size="12" fill="#334155">• Submit Access, Correction &amp; Erasure requests</text>
+  <text x="922" y="210" font-size="12" fill="#334155">• Structured Sec. 12 correction fields</text>
+  <text x="922" y="234" font-size="12" fill="#334155">• Real-time request status &amp; timeline tracking</text>
+  <text x="922" y="258" font-size="12" fill="#334155">• Consent withdrawal &amp; grievance filing</text>
+
+  <!-- Portal 4: Connector Hub -->
+  <rect x="1250" y="94" width="326" height="196" rx="12" fill="#FFFFFF" stroke="#67E8F9" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="1250" y="94" width="326" height="44" rx="12" fill="#ECFEFF"/>
+  <text x="1268" y="114" font-size="14" font-weight="800" fill="#155E75">Connector Hub Portal</text>
+  <text x="1268" y="130" font-size="11" font-weight="600" fill="#0891B2">/org/connectors (In-VPC Operations)</text>
+  <text x="1268" y="162" font-size="12" fill="#334155">• Enroll New Connector &amp; bcrypt MACHINE_TOKEN</text>
+  <text x="1268" y="186" font-size="12" fill="#334155">• Download .zip &amp; per-node .env config</text>
+  <text x="1268" y="210" font-size="12" fill="#334155">• Live 45s heartbeat (ONLINE vs OFFLINE)</text>
+  <text x="1268" y="234" font-size="12" fill="#334155">• Job Queue (PENDING, CLAIMED, COMPLETED)</text>
+  <text x="1268" y="258" font-size="12" fill="#334155">• Schema Discovery &amp; Read-Only Search telemetry</text>
+
+  <!-- Access Scope Badges -->
+  <rect x="260" y="298" width="220" height="24" rx="12" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="370" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#1E40AF">Platform-wide oversight</text>
+  <rect x="608" y="298" width="220" height="24" rx="12" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="718" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#5B21B6">Tenant-scoped (organizationId)</text>
+  <rect x="959" y="298" width="220" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="1069" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#065F46">Public slug-scoped citizen access</text>
+  <rect x="1303" y="298" width="220" height="24" rx="12" fill="#ECFEFF" stroke="#A5F3FC"/>
+  <text x="1413" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#155E75">Bearer MACHINE_TOKEN (VPC)</text>
+
+  <!-- ==================== LAYER 2: APPLICATION SERVICES LAYER ==================== -->
+  <rect x="24" y="334" width="170" height="128" rx="12" fill="url(#bandLabel)" filter="url(#cardShadow)"/>
+  <text x="109" y="384" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Application</text>
+  <text x="109" y="405" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Services Layer</text>
+  <text x="109" y="429" text-anchor="middle" font-size="11" fill="#BFDBFE">Next.js 14 API + NestJS</text>
+
+  <!-- 4 Service Cards -->
+  <rect x="210" y="334" width="248" height="128" rx="10" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+  <text x="226" y="358" font-size="13.5" font-weight="800" fill="#0F172A">Core DPDP API</text>
+  <text x="226" y="375" font-size="11" font-weight="700" fill="#2563EB">(Next.js 14 + NestJS)</text>
+  <text x="226" y="398" font-size="11.5" fill="#475569">Tenant onboarding, Sec. 12/13</text>
+  <text x="226" y="415" font-size="11.5" fill="#475569">workflows, Dual-Approval gates,</text>
+  <text x="226" y="432" font-size="11.5" fill="#475569">Swagger API docs (/api/docs)</text>
+
+  <rect x="470" y="334" width="248" height="128" rx="10" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+  <text x="486" y="358" font-size="13.5" font-weight="800" fill="#0F172A">Notice &amp; Consent</text>
+  <text x="486" y="375" font-size="11" font-weight="700" fill="#059669">(Multilingual &amp; SDK)</text>
+  <text x="486" y="398" font-size="11.5" fill="#475569">Notice publishing, language</text>
+  <text x="486" y="415" font-size="11.5" fill="#475569">variants, Web Consent Banner</text>
+  <text x="486" y="432" font-size="11.5" fill="#475569">events &amp; Purpose mapping</text>
+
+  <rect x="730" y="334" width="248" height="128" rx="10" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+  <text x="746" y="358" font-size="13.5" font-weight="800" fill="#0F172A">Connector &amp; PII Map</text>
+  <text x="746" y="375" font-size="11" font-weight="700" fill="#0891B2">(Job &amp; Cache Service)</text>
+  <text x="746" y="398" font-size="11.5" fill="#475569">Persists discovered piiTables,</text>
+  <text x="746" y="415" font-size="11.5" fill="#475569">dispatches scoped jobs, syncs</text>
+  <text x="746" y="432" font-size="11.5" fill="#475569">COMPLETED status to citizen</text>
+
+  <rect x="990" y="334" width="248" height="128" rx="10" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+  <text x="1006" y="358" font-size="13.5" font-weight="800" fill="#0F172A">Audit &amp; Reporting</text>
+  <text x="1006" y="375" font-size="11" font-weight="700" fill="#7C3AED">(Compliance Engine)</text>
+  <text x="1006" y="398" font-size="11.5" fill="#475569">Hash-chained Audit Ledger,</text>
+  <text x="1006" y="415" font-size="11.5" fill="#475569">72h breach incident tracking,</text>
+  <text x="1006" y="432" font-size="11.5" fill="#475569">live SLA metrics (/org/reports)</text>
+
+  <!-- ==================== RIGHT SIDEBAR (STATUTORY + PERFORMANCE) ==================== -->
+  <rect x="1254" y="334" width="322" height="175" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+  <rect x="1254" y="334" width="322" height="36" rx="12" fill="#EFF6FF"/>
+  <text x="1272" y="357" font-size="13" font-weight="800" fill="#1E3A8A">DPDP Act Statutory Coverage</text>
+  <text x="1272" y="390" font-size="11.5" fill="#334155">✓ Sec. 4–6: Consent &amp; Multilingual Notices</text>
+  <text x="1272" y="412" font-size="11.5" fill="#334155">✓ Sec. 8: Safeguards, Masking &amp; Vendors</text>
+  <text x="1272" y="434" font-size="11.5" fill="#334155">✓ Sec. 9: Children's Data &amp; Parental Consent</text>
+  <text x="1272" y="456" font-size="11.5" fill="#334155">✓ Sec. 10: DPIA &amp; Significant Fiduciary</text>
+  <text x="1272" y="478" font-size="11.5" fill="#334155">✓ Sec. 12–13: Access, Correction, Erasure</text>
+
+  <rect x="1254" y="520" width="322" height="156" rx="12" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="1254" y="520" width="322" height="36" rx="12" fill="#ECFDF5"/>
+  <text x="1272" y="543" font-size="13" font-weight="800" fill="#065F46">Speed &amp; Scale Techniques</text>
+  <text x="1272" y="576" font-size="11.5" fill="#334155">1. PII Data Map: Scan once, query mapped tables</text>
+  <text x="1272" y="598" font-size="11.5" fill="#334155">2. Indexed Lookup: LOWER(email) = LOWER($1)</text>
+  <text x="1272" y="620" font-size="11.5" fill="#334155">3. Customer ID Graph: Linked-table erasure</text>
+  <text x="1272" y="642" font-size="11.5" fill="#334155">4. Async Job Queue: 5s non-blocking polling</text>
+  <text x="1272" y="664" font-size="11.5" fill="#059669" font-weight="700">Result: Millisecond searches, zero full-DB scans</text>
+
+  <!-- ==================== LAYER 3: IDENTITY & SECURITY ==================== -->
+  <rect x="24" y="476" width="170" height="72" rx="12" fill="url(#bandLabel)" filter="url(#cardShadow)"/>
+  <text x="109" y="509" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Identity &amp;</text>
+  <text x="109" y="530" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Security</text>
+
+  <rect x="210" y="476" width="1028" height="72" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+  <text x="232" y="507" font-size="13" font-weight="800" fill="#0F172A">JWT (jose) + bcryptjs Auth</text>
+  <text x="232" y="527" font-size="11.5" fill="#475569">HTTP-only cookies, strict 7-role RBAC</text>
+  <line x1="470" y1="490" x2="470" y2="534" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="490" y="507" font-size="13" font-weight="800" fill="#0F172A">Dual-Approval Gate (Sec. 12)</text>
+  <text x="490" y="527" font-size="11.5" fill="#475569">KYC VERIFIED + DPO APPROVED required</text>
+  <line x1="755" y1="490" x2="755" y2="534" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="775" y="507" font-size="13" font-weight="800" fill="#0F172A">Sec. 8 PII Minimization</text>
+  <text x="775" y="527" font-size="11.5" fill="#475569">Aadhaar/PAN/Phone masked; NULL on erasure</text>
+  <line x1="1030" y1="490" x2="1030" y2="534" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="1048" y="507" font-size="13" font-weight="800" fill="#0F172A">Parameterized SQL</text>
+  <text x="1048" y="527" font-size="11.5" fill="#475569">Allowlisted columns only</text>
+
+  <!-- ==================== LAYER 4: DATA LAYER ==================== -->
+  <rect x="24" y="562" width="170" height="72" rx="12" fill="url(#bandLabel)" filter="url(#cardShadow)"/>
+  <text x="109" y="594" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Data Layer</text>
+  <text x="109" y="614" text-anchor="middle" font-size="11" fill="#BFDBFE">(Secure &amp; Isolated)</text>
+
+  <rect x="210" y="562" width="1028" height="72" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+  <text x="232" y="593" font-size="14" font-weight="800" fill="#1E3A8A">Neon PostgreSQL + Prisma ORM</text>
+  <text x="232" y="613" font-size="11.5" fill="#475569">Central SaaS DB (Multi-tenant)</text>
+  <line x1="470" y1="576" x2="470" y2="620" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="490" y="593" font-size="13" font-weight="800" fill="#0F172A">organizationId Isolation</text>
+  <text x="490" y="613" font-size="11.5" fill="#475569">Strict tenant-scoped queries</text>
+  <line x1="720" y1="576" x2="720" y2="620" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="740" y="593" font-size="13" font-weight="800" fill="#0F172A">Saved PII Map (piiTables)</text>
+  <text x="740" y="613" font-size="11.5" fill="#475569">Cached in DataSource.config</text>
+  <line x1="975" y1="576" x2="975" y2="620" stroke="#E2E8F0" stroke-width="1.5"/>
+  <text x="995" y="593" font-size="13" font-weight="800" fill="#0F172A">Immutable Audit Ledger</text>
+  <text x="995" y="613" font-size="11.5" fill="#475569">Hash-chained compliance logs</text>
+
+  <!-- ==================== LAYER 5: ZERO-TRUST IN-VPC CONNECTOR NETWORK ==================== -->
+  <rect x="24" y="648" width="170" height="252" rx="12" fill="url(#bandLabel)" filter="url(#cardShadow)"/>
+  <text x="109" y="750" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Zero-Trust</text>
+  <text x="109" y="772" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">In-VPC</text>
+  <text x="109" y="794" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Connector</text>
+  <text x="109" y="818" text-anchor="middle" font-size="11" fill="#BFDBFE">(Node.js / TypeScript)</text>
+
+  <rect x="210" y="648" width="1028" height="252" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+
+  <!-- Hub Dispatcher inside VPC layer -->
+  <rect x="440" y="662" width="560" height="44" rx="10" fill="#ECFEFF" stroke="#06B6D4" stroke-width="1.5"/>
+  <text x="720" y="681" text-anchor="middle" font-size="13" font-weight="800" fill="#155E75">DPDP In-VPC Connector Agent (Outbound HTTPS Polling Every 5s)</text>
+  <text x="720" y="698" text-anchor="middle" font-size="11" font-weight="600" fill="#0E7490">✓ bcrypt MACHINE_TOKEN   ✓ Zero Inbound Firewall Ports   ✓ Allowlisted SQL Only   ✓ 15s Heartbeat</text>
+
+  <!-- Arrows from Agent to 3 VPC targets -->
+  <line x1="540" y1="706" x2="365" y2="736" stroke="#2563EB" stroke-width="2"/>
+  <line x1="720" y1="706" x2="720" y2="736" stroke="#2563EB" stroke-width="2"/>
+  <line x1="900" y1="706" x2="1075" y2="736" stroke="#2563EB" stroke-width="2"/>
+
+  <!-- Target 1: PostgreSQL VPC -->
+  <rect x="230" y="736" width="295" height="118" rx="10" fill="#F8FAFC" stroke="#93C5FD"/>
+  <text x="248" y="758" font-size="13" font-weight="800" fill="#1E3A8A">Customer VPC — PostgreSQL</text>
+  <text x="248" y="779" font-size="11.5" fill="#334155">• Target: customer_accounts &amp; linked tables</text>
+  <text x="248" y="798" font-size="11.5" fill="#334155">• Indexed: LOWER(email) = LOWER($1)</text>
+  <text x="248" y="817" font-size="11.5" fill="#334155">• Transactional BEGIN/COMMIT Update &amp; Erase</text>
+  <text x="248" y="836" font-size="11.5" fill="#059669" font-weight="700">• Cascaded Customer ID Graph Erasure</text>
+
+  <!-- Target 2: MySQL VPC -->
+  <rect x="545" y="736" width="335" height="118" rx="10" fill="#F8FAFC" stroke="#93C5FD"/>
+  <text x="563" y="758" font-size="13" font-weight="800" fill="#1E3A8A">Customer VPC — MySQL</text>
+  <text x="563" y="779" font-size="11.5" fill="#334155">• Target: users_master / order_billing</text>
+  <text x="563" y="798" font-size="11.5" fill="#334155">• Indexed exact lookup (`col` = ?)</text>
+  <text x="563" y="817" font-size="11.5" fill="#334155">• Parameterized Sec. 12 Correction &amp; Erasure</text>
+  <text x="563" y="836" font-size="11.5" fill="#059669" font-weight="700">• PII Map Direct Hit (No Full Scan)</text>
+
+  <!-- Target 3: Private VPC Subnet Guarantee -->
+  <rect x="900" y="736" width="318" height="118" rx="10" fill="#F8FAFC" stroke="#C4B5FD"/>
+  <text x="918" y="758" font-size="13" font-weight="800" fill="#4C1D95">Customer Private Subnet</text>
+  <text x="918" y="779" font-size="11.5" fill="#334155">• DB sits in isolated Private Subnet</text>
+  <text x="918" y="798" font-size="11.5" fill="#334155">• Connector EC2 / Container in VPC</text>
+  <text x="918" y="817" font-size="11.5" fill="#334155">• Credentials stay inside customer .env</text>
+  <text x="918" y="836" font-size="11.5" fill="#7C3AED" font-weight="700">• Root DB secrets never touch SaaS cloud</text>
+
+  <!-- Bottom Guarantee Strip inside Layer 5 -->
+  <rect x="230" y="864" width="988" height="26" rx="6" fill="#ECFDF5"/>
+  <text x="724" y="881" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">✓ Outbound HTTPS Only   ✓ PII Data Map Cached   ✓ Indexed Millisecond Lookups   ✓ Transactional Customer-ID Erasure</text>
+
+  <!-- Right Side Deployment Card matching Layer 5 -->
+  <rect x="1254" y="688" width="322" height="212" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+  <rect x="1254" y="688" width="322" height="36" rx="12" fill="#F8FAFC"/>
+  <text x="1272" y="711" font-size="13" font-weight="800" fill="#0F172A">Marketplace &amp; Deployment</text>
+  <text x="1272" y="744" font-size="11.5" fill="#334155">✓ Self-serve /register tenant onboarding</text>
+  <text x="1272" y="766" font-size="11.5" fill="#334155">✓ Dedicated /portal/[slug] per company</text>
+  <text x="1272" y="788" font-size="11.5" fill="#334155">✓ 1-command launcher (run-dpdp.bat)</text>
+  <text x="1272" y="810" font-size="11.5" fill="#334155">✓ Docker / Node.js VPC connector bundle</text>
+  <text x="1272" y="832" font-size="11.5" fill="#334155">✓ Multi-tenant Platform Admin oversight</text>
+  <text x="1272" y="864" font-size="11.5" font-weight="700" fill="#1D4ED8">Stack: Next.js 14 • NestJS • Prisma • Neon</text>
+  <text x="1272" y="882" font-size="11.5" font-weight="700" fill="#1D4ED8">Connector: Node.js • TypeScript • pg • mysql2</text>
+
+  <!-- ==================== LAYER 6: END-TO-END FLOW ==================== -->
+  <rect x="24" y="918" width="170" height="80" rx="12" fill="url(#bandLabel)" filter="url(#cardShadow)"/>
+  <text x="109" y="952" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">End-to-End</text>
+  <text x="109" y="972" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">Flow (Current)</text>
+
+  <rect x="210" y="918" width="1366" height="80" rx="12" fill="#FFFFFF" stroke="#CBD5E1" filter="url(#cardShadow)"/>
+
+  <!-- 6 Flow Steps -->
+  <circle cx="242" cy="958" r="14" fill="#1D63DC"/><text x="242" y="963" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">1</text>
+  <text x="264" y="953" font-size="12.5" font-weight="800" fill="#0F172A">Register Org</text>
+  <text x="264" y="970" font-size="11" fill="#475569">Create tenant &amp; /portal</text>
+  <text x="415" y="962" font-size="18" font-weight="800" fill="#64748B">→</text>
+
+  <circle cx="452" cy="958" r="14" fill="#1D63DC"/><text x="452" y="963" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">2</text>
+  <text x="474" y="953" font-size="12.5" font-weight="800" fill="#0F172A">Enroll Connector</text>
+  <text x="474" y="970" font-size="11" fill="#475569">Token &amp; .env inside VPC</text>
+  <text x="625" y="962" font-size="18" font-weight="800" fill="#64748B">→</text>
+
+  <circle cx="662" cy="958" r="14" fill="#1D63DC"/><text x="662" y="963" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">3</text>
+  <text x="684" y="953" font-size="12.5" font-weight="800" fill="#0F172A">Save PII Map</text>
+  <text x="684" y="970" font-size="11" fill="#475569">Discover once, cache map</text>
+  <text x="835" y="962" font-size="18" font-weight="800" fill="#64748B">→</text>
+
+  <circle cx="872" cy="958" r="14" fill="#1D63DC"/><text x="872" y="963" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">4</text>
+  <text x="894" y="953" font-size="12.5" font-weight="800" fill="#0F172A">Notices &amp; Requests</text>
+  <text x="894" y="970" font-size="11" fill="#475569">Citizen submits Sec. 12</text>
+  <text x="1055" y="962" font-size="18" font-weight="800" fill="#64748B">→</text>
+
+  <circle cx="1092" cy="958" r="14" fill="#1D63DC"/><text x="1092" y="963" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">5</text>
+  <text x="1114" y="953" font-size="12.5" font-weight="800" fill="#0F172A">Dual Approval</text>
+  <text x="1114" y="970" font-size="11" fill="#475569">Indexed lookup + DPO</text>
+  <text x="1265" y="962" font-size="18" font-weight="800" fill="#64748B">→</text>
+
+  <circle cx="1302" cy="958" r="14" fill="#16A34A"/><text x="1302" y="963" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">6</text>
+  <text x="1324" y="953" font-size="12.5" font-weight="800" fill="#065F46">Live Update / Erase</text>
+  <text x="1324" y="970" font-size="11" fill="#059669">ID-linked SQL + Audit</text>
+</svg>
