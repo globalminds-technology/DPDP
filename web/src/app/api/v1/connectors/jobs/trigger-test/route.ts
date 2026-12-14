@@ -41,10 +41,25 @@ export async function POST(req: NextRequest) {
 
   let dsId = dataSourceId;
   if (!dsId) {
-    const defaultDs = await prisma.dataSource.findFirst({
+    let defaultDs = await prisma.dataSource.findFirst({
       where: { organizationId: targetOrgId },
     });
-    if (!defaultDs) return NextResponse.json({ error: 'No data source found for connector organization' }, { status: 400 });
+    if (!defaultDs) {
+      const org = await prisma.organization.findUnique({
+        where: { id: targetOrgId },
+        select: { name: true },
+      });
+      defaultDs = await prisma.dataSource.create({
+        data: {
+          organizationId: targetOrgId,
+          name: `${org?.name || 'Customer'} Primary In-VPC Database`,
+          sourceType: 'DATABASE',
+          owner: 'Appointed DPO',
+          status: 'ACTIVE',
+          config: JSON.stringify({ host: '10.0.1.5', port: 5432, database: 'production_db' }),
+        },
+      });
+    }
     dsId = defaultDs.id;
   }
 

@@ -21,8 +21,15 @@ export default function ReportsAndExportsPage() {
     setLoading(true);
     try {
       const res = await fetch('/api/v1/reports/overview');
-      const data = await res.json();
-      setMetrics(data.metrics);
+      if (!res.ok) return;
+      const text = await res.text();
+      if (!text) return;
+      const data = JSON.parse(text);
+      if (data?.metrics) {
+        setMetrics(data.metrics);
+      }
+    } catch {
+      // Ignore transient/aborted fetch errors
     } finally {
       setLoading(false);
     }
@@ -95,7 +102,7 @@ export default function ReportsAndExportsPage() {
         </div>
       </div>
 
-      {/* Metric Visuals */}
+      {/* Metric Visuals (Live from /api/v1/reports/overview) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
           <div className="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">
@@ -103,19 +110,39 @@ export default function ReportsAndExportsPage() {
           </div>
           <div className="space-y-3 text-xs">
             <div className="flex justify-between text-slate-600">
-              <span>Access & Disclosure Inquiries:</span>
-              <strong className="text-slate-900">100% On-Track</strong>
+              <span>Completed vs Total Citizen Requests:</span>
+              <strong className="text-slate-900">
+                {loading
+                  ? 'Loading...'
+                  : `${metrics?.requests?.byStatus?.COMPLETED || 0} / ${metrics?.requests?.total || 0} Completed`}
+              </strong>
             </div>
-            <div className="w-full bg-slate-100 rounded-full h-2">
-              <div className="bg-indigo-600 h-2 rounded-full w-[85%]" />
+            <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-indigo-600 h-2 rounded-full transition-all"
+                style={{
+                  width: `${
+                    metrics?.requests?.total
+                      ? Math.min(100, Math.round(((metrics?.requests?.byStatus?.COMPLETED || 0) / metrics.requests.total) * 100))
+                      : 0
+                  }%`,
+                }}
+              />
             </div>
 
             <div className="flex justify-between text-slate-600 pt-2">
-              <span>Correction & Erasure Turnaround:</span>
-              <strong className="text-slate-900">14 Days Avg. (30 Allowed)</strong>
+              <span>Open / In-Review Statutory SLA Queue:</span>
+              <strong className="text-slate-900">
+                {loading
+                  ? 'Loading...'
+                  : `${Math.max(0, (metrics?.requests?.total || 0) - (metrics?.requests?.byStatus?.COMPLETED || 0) - (metrics?.requests?.byStatus?.REJECTED || 0))} Pending (30-Day Limit)`}
+              </strong>
             </div>
-            <div className="w-full bg-slate-100 rounded-full h-2">
-              <div className="bg-emerald-600 h-2 rounded-full w-[92%]" />
+            <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-emerald-600 h-2 rounded-full transition-all"
+                style={{ width: `${metrics?.requests?.total ? 100 : 0}%` }}
+              />
             </div>
           </div>
         </div>
@@ -126,19 +153,39 @@ export default function ReportsAndExportsPage() {
           </div>
           <div className="space-y-3 text-xs">
             <div className="flex justify-between text-slate-600">
-              <span>Enterprise Systems with Allowlisted Connectors:</span>
-              <strong className="text-slate-900">3 of 3 Approved Sources</strong>
+              <span>Active In-VPC Data Connectors:</span>
+              <strong className="text-slate-900">
+                {loading
+                  ? 'Loading...'
+                  : `${metrics?.connectors?.active || 0} of ${metrics?.connectors?.total || 0} Active Nodes`}
+              </strong>
             </div>
-            <div className="w-full bg-slate-100 rounded-full h-2">
-              <div className="bg-emerald-600 h-2 rounded-full w-full" />
+            <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-emerald-600 h-2 rounded-full transition-all"
+                style={{
+                  width: `${
+                    metrics?.connectors?.total
+                      ? Math.min(100, Math.round(((metrics?.connectors?.active || 0) / metrics.connectors.total) * 100))
+                      : 0
+                  }%`,
+                }}
+              />
             </div>
 
             <div className="flex justify-between text-slate-600 pt-2">
-              <span>Processing Purposes Mapped to Personal Data:</span>
-              <strong className="text-slate-900">100% Lawful Basis Documented</strong>
+              <span>RoPA Data Items &amp; Audit Ledger Events:</span>
+              <strong className="text-slate-900">
+                {loading
+                  ? 'Loading...'
+                  : `${metrics?.inventory?.totalItems || 0} Items • ${metrics?.auditCount || 0} Audited Events`}
+              </strong>
             </div>
-            <div className="w-full bg-slate-100 rounded-full h-2">
-              <div className="bg-indigo-600 h-2 rounded-full w-full" />
+            <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-indigo-600 h-2 rounded-full transition-all"
+                style={{ width: `${metrics?.inventory?.totalItems ? 100 : 0}%` }}
+              />
             </div>
           </div>
         </div>

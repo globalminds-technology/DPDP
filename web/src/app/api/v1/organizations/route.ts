@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
       version: '1.2.0',
       status: 'PENDING_ENROLLMENT',
       machineTokenHash: machineToken,
-      capabilities: JSON.stringify(['DISCOVERY', 'READ_ONLY_SEARCH', 'DRY_RUN', 'APPROVAL_GATED_ERASURE']),
+      capabilities: JSON.stringify(['DISCOVERY', 'READ_ONLY_SEARCH', 'DRY_RUN', 'APPROVAL_GATED_ERASURE', 'APPROVAL_GATED_CORRECTION']),
     },
   });
 

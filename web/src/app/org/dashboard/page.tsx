@@ -23,29 +23,38 @@ export default function OrgDashboardPage() {
   const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
   const [orgSlug, setOrgSlug] = useState<string>('acme-tech');
 
-  const fetchMetrics = () => {
+  const fetchMetrics = async () => {
     setLoading(true);
-    fetch('/api/v1/reports/overview')
-      .then((r) => r.json())
-      .then((data) => {
+    try {
+      const r = await fetch('/api/v1/reports/overview');
+      if (!r.ok) return;
+      const text = await r.text();
+      if (!text) return;
+      const data = JSON.parse(text);
+      if (data?.metrics) {
         setMetrics(data.metrics);
-      })
-      .finally(() => setLoading(false));
+      }
+    } catch {
+      // Ignore aborted/transient network errors during route transitions
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     fetchMetrics();
     fetch('/api/v1/me')
-      .then((r) => r.json())
+      .then(async (r) => (r.ok ? r.json().catch(() => null) : null))
       .then((d) => {
+        if (!d) return;
         const slug = d.session?.organizationSlug || d.user?.memberships?.[0]?.organizationSlug;
         if (slug) {
           setOrgSlug(slug);
         } else if (d.session?.organizationId) {
           fetch('/api/v1/portal')
-            .then((res) => res.json())
+            .then((res) => (res.ok ? res.json().catch(() => null) : null))
             .then((portalData) => {
-              const matched = portalData.organizations?.find((o: any) => o.id === d.session.organizationId);
+              const matched = portalData?.organizations?.find((o: any) => o.id === d.session.organizationId);
               if (matched?.slug) setOrgSlug(matched.slug);
             })
             .catch(() => {});

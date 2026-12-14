@@ -20,6 +20,7 @@ export async function createDataPrincipalRequest(data: {
   nomineeName?: string;
   nomineeContact?: string;
   nomineeRelationship?: string;
+  correctionFields?: Record<string, string>;
 }) {
   const currentYear = new Date().getFullYear();
   const count = await prisma.dataPrincipalRequest.count({
@@ -54,6 +55,23 @@ export async function createDataPrincipalRequest(data: {
       scope: 'INCAPACITY_AND_DEATH',
       registeredAt: new Date().toISOString(),
     };
+  }
+  if (data.correctionFields && typeof data.correctionFields === 'object') {
+    const allowedKeys = ['full_name', 'phone_number', 'city', 'pan_number'];
+    const requestedChanges: Record<string, string> = {};
+    for (const key of allowedKeys) {
+      const val = data.correctionFields[key];
+      if (typeof val === 'string' && val.trim()) {
+        requestedChanges[key] = val.trim();
+      }
+    }
+    if (Object.keys(requestedChanges).length > 0) {
+      meta.correction = {
+        requestedChanges,
+        statutoryBasis: 'DPDP_ACT_SECTION_12',
+        submittedAt: new Date().toISOString(),
+      };
+    }
   }
 
   const resolutionNotes = Object.keys(meta).length > 0 ? JSON.stringify(meta) : null;

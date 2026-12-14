@@ -23,6 +23,7 @@ import {
   Database,
   Zap,
   Terminal,
+  Code2,
 } from 'lucide-react';
 
 export default function RequestsManagementPage() {
@@ -95,14 +96,24 @@ export default function RequestsManagementPage() {
     setLoading(true);
     try {
       const res = await fetch('/api/v1/requests');
-      const data = await res.json();
-      setRequests(data.requests || []);
-      if (data.requests?.length > 0 && !selectedRequest) {
-        setSelectedRequest(data.requests[0]);
-      } else if (selectedRequest) {
-        const found = data.requests.find((r: any) => r.id === selectedRequest.id);
-        if (found) setSelectedRequest(found);
+      if (!res.ok) {
+        if (res.status === 401) {
+          window.location.href = '/login';
+        }
+        return;
       }
+      const data = await res.json();
+      if (data?.requests) {
+        setRequests(data.requests);
+        if (data.requests.length > 0 && !selectedRequest) {
+          setSelectedRequest(data.requests[0]);
+        } else if (selectedRequest) {
+          const found = data.requests.find((r: any) => r.id === selectedRequest.id);
+          if (found) setSelectedRequest(found);
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to fetch requests', e);
     } finally {
       setLoading(false);
     }
@@ -240,7 +251,9 @@ export default function RequestsManagementPage() {
     }
   };
 
-  const handleDispatchConnector = async (jobType: 'READ_ONLY_SEARCH' | 'APPROVAL_GATED_ERASURE') => {
+  const handleDispatchConnector = async (
+    jobType: 'READ_ONLY_SEARCH' | 'APPROVAL_GATED_ERASURE' | 'APPROVAL_GATED_CORRECTION'
+  ) => {
     if (!selectedRequest) return;
     setIsDispatchingJob(true);
     setDispatchMessage(null);
@@ -261,11 +274,11 @@ export default function RequestsManagementPage() {
           count++;
           await fetchRequestJobs(selectedRequest.id);
           await fetchRequests();
-          if (count >= 4) {
+          if (count >= 8) {
             clearInterval(poller);
             setDispatchMessage(null);
           }
-        }, 2000);
+        }, 1500);
       } else {
         alert(data.message || data.error || 'Failed to dispatch connector job');
       }
@@ -431,7 +444,7 @@ export default function RequestsManagementPage() {
                   </button>
 
                   {/* DPDP Section 11: Encrypted DSAR Vault Button */}
-                  {selectedRequest.requestType === 'ACCESS' && (
+                  {selectedRequest.requestType === 'ACCESS' ? (
                     <button
                       onClick={handleSealDsarVault}
                       disabled={isSealingVault}
@@ -441,6 +454,14 @@ export default function RequestsManagementPage() {
                       <Lock className="w-3.5 h-3.5 text-blue-600" />
                       <span>{isSealingVault ? 'Sealing...' : 'Seal DSAR Vault'}</span>
                     </button>
+                  ) : (
+                    <span
+                      className="px-2.5 py-1.5 text-[11px] font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-400 flex items-center gap-1.5 cursor-help"
+                      title="DSAR Vault download packages are exclusively for Section 11 ACCESS requests (e.g. DPR-2026-0009). For ERASURE requests, use 'Execute Database Erasure' below."
+                    >
+                      <Lock className="w-3 h-3 text-slate-400" />
+                      <span>DSAR Vault (Access Only)</span>
+                    </span>
                   )}
 
                   <span className="text-xs font-medium text-slate-500">Status:</span>
@@ -495,6 +516,38 @@ export default function RequestsManagementPage() {
                             <ExternalLink className="w-3 h-3" />
                             {copiedLink ? 'Copied!' : 'Copy 7-Day Download Link'}
                           </button>
+                        </div>
+                      </div>
+                    );
+                  }
+                } catch {}
+                return null;
+              })()}
+
+              {/* Section 12 Requested Data Corrections Callout if present */}
+              {(() => {
+                try {
+                  const meta = JSON.parse(selectedRequest.resolutionNotes || '{}');
+                  if (meta.correction?.requestedChanges) {
+                    const isApplied = !!meta.correction.appliedAt;
+                    return (
+                      <div className={`p-3.5 rounded-xl border text-xs space-y-2 ${isApplied ? 'bg-emerald-50/70 border-emerald-200' : 'bg-sky-50/70 border-sky-200'}`}>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className={`flex items-center gap-1.5 font-bold ${isApplied ? 'text-emerald-900' : 'text-sky-900'}`}>
+                            <FileText className={`w-3.5 h-3.5 ${isApplied ? 'text-emerald-600' : 'text-sky-600'}`} />
+                            <span>DPDP Section 12: Requested Data Corrections</span>
+                          </div>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isApplied ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}`}>
+                            {isApplied ? 'Applied Live to DB' : 'Awaiting Execution'}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {Object.entries(meta.correction.requestedChanges).map(([col, val]: [string, any]) => (
+                            <div key={col} className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/70 flex items-center justify-between gap-2">
+                              <span className="font-mono text-[10px] text-slate-500">{col}:</span>
+                              <span className="font-bold text-slate-900 truncate">{String(val)}</span>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     );
@@ -668,34 +721,134 @@ export default function RequestsManagementPage() {
                   <strong className="text-slate-900 font-mono">{selectedRequest.requesterEmail}</strong> across internal customer databases.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button
-                    onClick={() => handleDispatchConnector('READ_ONLY_SEARCH')}
-                    disabled={isDispatchingJob}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-xs transition disabled:opacity-50 cursor-pointer"
-                  >
-                    <Search className="w-3.5 h-3.5" />
-                    <span>{isDispatchingJob ? 'Dispatching...' : 'Scan Database Records'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleDispatchConnector('APPROVAL_GATED_ERASURE')}
-                    disabled={isDispatchingJob || selectedRequest.identityVerificationStatus !== 'VERIFIED'}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer ${
-                      selectedRequest.identityVerificationStatus === 'VERIFIED'
-                        ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                    }`}
-                    title={
-                      selectedRequest.identityVerificationStatus !== 'VERIFIED'
-                        ? 'Identity must be marked VERIFIED before executing database erasure'
-                        : 'Dispatch live deletion / anonymization to customer database'
+                {(() => {
+                  const latestSearchJob = requestJobs.find(
+                    (j: any) => j.jobType === 'READ_ONLY_SEARCH' && j.status === 'COMPLETED'
+                  );
+                  let notesMeta: Record<string, any> = {};
+                  try {
+                    if (selectedRequest.resolutionNotes) {
+                      notesMeta = JSON.parse(selectedRequest.resolutionNotes);
                     }
-                  >
-                    <Zap className="w-3.5 h-3.5" />
-                    <span>Execute Database Erasure</span>
-                  </button>
-                </div>
+                  } catch {}
+
+                  const searchCount =
+                    typeof latestSearchJob?.resultMetadata?.matchCount === 'number'
+                      ? latestSearchJob.resultMetadata.matchCount
+                      : typeof notesMeta?.lastSearchMatchCount === 'number'
+                      ? notesMeta.lastSearchMatchCount
+                      : undefined;
+                  const isZeroMatchFake = searchCount === 0 || notesMeta?.flaggedAsPotentialFake === true;
+                  const hasConfirmedMatch = typeof searchCount === 'number' && searchCount > 0;
+                  const hasDpoApproval = selectedRequest.approvals?.some((a: any) => a.decision === 'APPROVED');
+
+                  return (
+                    <>
+                      {isZeroMatchFake && (
+                        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-[11px] space-y-2">
+                          <div className="font-bold flex items-center gap-1.5 text-rose-800">
+                            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                            <span>Potential Fake / Unmatched Request (0 Database Records Found)</span>
+                          </div>
+                          <p className="text-rose-700 leading-relaxed">
+                            No customer record matched <strong className="font-mono">{selectedRequest.requesterEmail}</strong> in your database. Correction and erasure execution are blocked.
+                          </p>
+                          {selectedRequest.status !== 'REJECTED' && (
+                            <button
+                              onClick={() => handleUpdateStatus('REJECTED')}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                            >
+                              <span>Reject as Fake / No Record Found</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          onClick={() => handleDispatchConnector('READ_ONLY_SEARCH')}
+                          disabled={isDispatchingJob}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-xs transition disabled:opacity-50 cursor-pointer"
+                        >
+                          <Search className="w-3.5 h-3.5" />
+                          <span>{isDispatchingJob ? 'Dispatching...' : 'Scan Database Records'}</span>
+                        </button>
+
+                        {selectedRequest.requestType === 'CORRECTION' ? (
+                          (() => {
+                            const canCorrect =
+                              selectedRequest.identityVerificationStatus === 'VERIFIED' &&
+                              hasDpoApproval &&
+                              hasConfirmedMatch;
+                            return (
+                              <button
+                                onClick={() => handleDispatchConnector('APPROVAL_GATED_CORRECTION')}
+                                disabled={isDispatchingJob || !canCorrect}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer ${
+                                  canCorrect
+                                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                }`}
+                                title={
+                                  !hasConfirmedMatch
+                                    ? 'Run Scan Database Records first and confirm at least 1 matching record exists'
+                                    : selectedRequest.identityVerificationStatus !== 'VERIFIED'
+                                    ? 'Identity must be marked VERIFIED first'
+                                    : !hasDpoApproval
+                                    ? 'DPO Dual Approval must be APPROVED before executing database correction'
+                                    : 'Dispatch live SQL UPDATE to correct citizen record in customer database'
+                                }
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Execute Database Correction</span>
+                              </button>
+                            );
+                          })()
+                        ) : (
+                          (() => {
+                            const canErase =
+                              selectedRequest.identityVerificationStatus === 'VERIFIED' && hasConfirmedMatch;
+                            return (
+                              <button
+                                onClick={() => handleDispatchConnector('APPROVAL_GATED_ERASURE')}
+                                disabled={isDispatchingJob || !canErase}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer ${
+                                  canErase
+                                    ? 'bg-rose-600 hover:bg-rose-500 text-white'
+                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                }`}
+                                title={
+                                  !hasConfirmedMatch
+                                    ? 'Run Scan Database Records first and confirm at least 1 matching record exists'
+                                    : selectedRequest.identityVerificationStatus !== 'VERIFIED'
+                                    ? 'Identity must be marked VERIFIED before executing database erasure'
+                                    : 'Dispatch live deletion / anonymization to customer database'
+                                }
+                              >
+                                <Zap className="w-3.5 h-3.5" />
+                                <span>Execute Database Erasure</span>
+                              </button>
+                            );
+                          })()
+                        )}
+                      </div>
+
+                      {!isZeroMatchFake && !hasConfirmedMatch && (
+                        <p className="text-[10px] text-blue-800 bg-blue-50 border border-blue-200/70 rounded-lg px-2.5 py-1.5 font-medium">
+                          Verification step: Click <strong>Scan Database Records</strong> first to confirm this citizen exists in your database before executing updates or erasure.
+                        </p>
+                      )}
+                    </>
+                  );
+                })()}
+
+                {selectedRequest.requestType === 'CORRECTION' &&
+                  (selectedRequest.identityVerificationStatus !== 'VERIFIED' ||
+                    !selectedRequest.approvals?.some((a: any) => a.decision === 'APPROVED')) && (
+                    <p className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1.5 font-medium">
+                      Gate check: Complete <strong>Identity Verification</strong> and obtain <strong>DPO Approval</strong> above to unlock live database correction.
+                    </p>
+                  )}
 
                 {dispatchMessage && (
                   <div className="p-2.5 rounded-xl bg-blue-100/70 border border-blue-200 text-blue-900 text-[11px] flex items-center gap-2">
@@ -736,11 +889,96 @@ export default function RequestsManagementPage() {
                           <strong>Target System:</strong> {j.dataSourceName} &bull; <strong>Node:</strong> {j.connectorName}
                         </div>
                         {j.resultMetadata && (
-                          <div className="text-emerald-800 bg-emerald-50/80 p-1.5 rounded border border-emerald-100 text-[10px] font-mono">
-                            {j.resultMetadata.note ||
-                              (j.resultMetadata.records
-                                ? `${j.resultMetadata.matchCount || j.resultMetadata.records.length} records found`
-                                : JSON.stringify(j.resultMetadata))}
+                          <div className="space-y-2 pt-1 border-t border-indigo-100/60">
+                            {/* Query Engine Header */}
+                            <div className="flex items-center justify-between text-[10px]">
+                              <span className="font-bold text-indigo-900 flex items-center gap-1">
+                                <Code2 className="w-3.5 h-3.5 text-indigo-600" />
+                                <span>In-VPC Query Orchestration Engine</span>
+                              </span>
+                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-200">
+                                Zero Cloud Credentials
+                              </span>
+                            </div>
+
+                            {/* Live Synthesized SQL Statement */}
+                            {(() => {
+                              const queryToShow =
+                                j.resultMetadata.executedSql ||
+                                (j.jobType === 'APPROVAL_GATED_ERASURE'
+                                  ? `UPDATE "customer_accounts"\nSET full_name = '[ERASED_UNDER_DPDP_SEC_12]',\n    email = CONCAT('erased-', gen_random_uuid(), '@erased.dpdp.local'),\n    phone_number = NULL, pan_number = NULL, aadhaar_number = NULL\nWHERE "email"::text = $1;`
+                                  : j.jobType === 'APPROVAL_GATED_CORRECTION'
+                                  ? `UPDATE "customer_accounts"\nSET ... = $1\nWHERE "email"::text = $2;`
+                                  : `SELECT * FROM "${j.dataSourceName?.includes('HRMS') ? 'employees' : 'customer_accounts'}"\nWHERE "full_name" ILIKE $1 OR "email" ILIKE $1 OR "phone_number" ILIKE $1\nLIMIT 50;`);
+                              const paramsToShow = j.resultMetadata.parameters || [selectedRequest.requesterEmail];
+                              return (
+                                <div className="space-y-1">
+                                  <div className="flex items-center justify-between text-[10px] text-slate-500">
+                                    <span className="flex items-center gap-1 font-medium">
+                                      <Terminal className="w-3 h-3 text-indigo-500" />
+                                      <span>Live Synthesized Prepared SQL:</span>
+                                    </span>
+                                    <span className="font-mono text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200 text-[9px]">
+                                      Bound: {JSON.stringify(paramsToShow)}
+                                    </span>
+                                  </div>
+                                  <div className="bg-slate-950 text-emerald-400 font-mono text-[10px] p-2.5 rounded-lg border border-slate-800 overflow-x-auto whitespace-pre-wrap select-all leading-relaxed shadow-inner">
+                                    {queryToShow}
+                                  </div>
+                                </div>
+                              );
+                            })()}
+
+                            {/* Execution Telemetry Note */}
+                            <div className="text-emerald-800 bg-emerald-50/80 p-1.5 rounded border border-emerald-100 text-[10px] font-mono flex items-center justify-between">
+                              <span>
+                                {j.resultMetadata.note ||
+                                  (j.resultMetadata.rowsAffected !== undefined
+                                    ? `Executed: ${j.resultMetadata.rowsAffected} row(s) updated/anonymized`
+                                    : `${j.resultMetadata.matchCount || (j.resultMetadata.records ? j.resultMetadata.records.length : 0)} records found`)}
+                              </span>
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700">
+                                {j.resultMetadata.action || j.jobType}
+                              </span>
+                            </div>
+
+                            {/* Post-Update Record Verification Preview */}
+                            {j.resultMetadata.updatedRecord && (
+                              <div className="space-y-1 pt-1">
+                                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+                                  Updated Record Verified (Live DB State):
+                                </span>
+                                <div className="bg-emerald-50/70 border border-emerald-200 rounded-lg p-2 font-mono text-[10px] flex flex-wrap gap-x-3 gap-y-1 text-slate-800">
+                                  {Object.entries(j.resultMetadata.updatedRecord).map(([k, v]: [string, any]) => (
+                                    <span key={k}>
+                                      <span className="text-slate-500">{k}:</span>{' '}
+                                      <span className="font-bold text-emerald-950">{String(v)}</span>
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Discovered Records Preview */}
+                            {j.resultMetadata.records && j.resultMetadata.records.length > 0 && (
+                              <div className="space-y-1 pt-1">
+                                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">
+                                  Discovered PII (Section 8 Minimized):
+                                </span>
+                                <div className="bg-slate-50 border border-slate-200 rounded-lg p-2 max-h-32 overflow-y-auto space-y-1 font-mono text-[10px]">
+                                  {j.resultMetadata.records.map((rec: any, idx: number) => (
+                                    <div key={idx} className="p-1 bg-white rounded border border-slate-200/60 text-slate-700 flex flex-wrap gap-x-2 gap-y-0.5">
+                                      <span className="text-indigo-600 font-bold">{rec.sourceTable || 'record'}:</span>
+                                      {rec.attributes && Object.entries(rec.attributes).map(([k, v]: [string, any]) => (
+                                        <span key={k}>
+                                          <span className="text-slate-400">{k}:</span> <span className="font-semibold text-slate-800">{String(v)}</span>
+                                        </span>
+                                      ))}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>

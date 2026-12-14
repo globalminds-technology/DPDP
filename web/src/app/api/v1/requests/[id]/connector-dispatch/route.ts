@@ -71,28 +71,108 @@ export async function POST(
   const { session, errorResponse } = await authorizeUser('REQUESTS_MANAGE');
   if (errorResponse) return errorResponse;
 
-  const { jobType } = await req.json();
-  const validJobTypes = ['READ_ONLY_SEARCH', 'APPROVAL_GATED_ERASURE', 'DISCOVERY'];
+  const body = await req.json();
+  const { jobType, updates: requestedUpdatesOverride } = body;
+  const validJobTypes = ['READ_ONLY_SEARCH', 'APPROVAL_GATED_ERASURE', 'APPROVAL_GATED_CORRECTION', 'DISCOVERY'];
   const targetJobType = validJobTypes.includes(jobType) ? jobType : 'READ_ONLY_SEARCH';
 
   const request = await prisma.dataPrincipalRequest.findUnique({
     where: { id: params.id, organizationId: session.organizationId },
-    include: { organization: true },
+    include: { organization: true, approvals: true },
   });
 
   if (!request) {
     return NextResponse.json({ error: 'Request not found' }, { status: 404 });
   }
 
-  // Security Gate: Deletion requires identity verification
-  if (targetJobType === 'APPROVAL_GATED_ERASURE' && request.identityVerificationStatus !== 'VERIFIED') {
-    return NextResponse.json(
-      {
-        error: 'IDENTITY_NOT_VERIFIED',
-        message: 'Under DPDP Section 12, citizen identity must be marked as VERIFIED before executing destructive database erasure.',
-      },
-      { status: 400 }
-    );
+  // Security Gate 1: Write operations require identity verification + confirmed DB record match
+  if (targetJobType === 'APPROVAL_GATED_ERASURE' || targetJobType === 'APPROVAL_GATED_CORRECTION') {
+    if (request.identityVerificationStatus !== 'VERIFIED') {
+      return NextResponse.json(
+        {
+          error: 'IDENTITY_NOT_VERIFIED',
+          message: 'Under DPDP Section 12, citizen identity must be marked as VERIFIED before modifying or erasing database records.',
+        },
+        { status: 400 }
+      );
+    }
+
+    let flaggedZeroMatch = false;
+    let hasConfirmedMatch = false;
+    try {
+      const parsedNotes = JSON.parse(request.resolutionNotes || '{}');
+      if (parsedNotes?.flaggedAsPotentialFake === true || parsedNotes?.lastSearchMatchCount === 0) {
+        flaggedZeroMatch = true;
+      }
+      if (typeof parsedNotes?.lastSearchMatchCount === 'number' && parsedNotes.lastSearchMatchCount > 0) {
+        hasConfirmedMatch = true;
+      }
+    } catch {}
+
+    if (flaggedZeroMatch) {
+      return NextResponse.json(
+        {
+          error: 'NO_CUSTOMER_RECORD_FOUND',
+          message: '0 matching records found in customer database. This request is flagged as a potential fake or invalid request and cannot be executed.',
+        },
+        { status: 400 }
+      );
+    }
+
+    if (!hasConfirmedMatch) {
+      return NextResponse.json(
+        {
+          error: 'SCAN_REQUIRED_FIRST',
+          message: 'Run "Scan Database Records" first to confirm this citizen exists in the customer database before executing updates or erasure.',
+        },
+        { status: 400 }
+      );
+    }
+  }
+
+  // Security Gate 2: Correction requires DPO Dual-Approval and valid update fields
+  let correctionUpdates: Record<string, string> | undefined;
+  if (targetJobType === 'APPROVAL_GATED_CORRECTION') {
+    const hasDpoApproval = request.approvals?.some((a) => a.decision === 'APPROVED');
+    if (!hasDpoApproval) {
+      return NextResponse.json(
+        {
+          error: 'DPO_APPROVAL_REQUIRED',
+          message: 'Under DPDP Section 12, Data Protection Officer (DPO) approval is required before dispatching database correction.',
+        },
+        { status: 400 }
+      );
+    }
+
+    let rawUpdates: Record<string, unknown> = requestedUpdatesOverride || {};
+    if (!requestedUpdatesOverride && request.resolutionNotes) {
+      try {
+        const parsed = JSON.parse(request.resolutionNotes);
+        if (parsed.correction?.requestedChanges) {
+          rawUpdates = parsed.correction.requestedChanges;
+        }
+      } catch {}
+    }
+
+    const allowedKeys = ['full_name', 'phone_number', 'city', 'pan_number'];
+    const cleanUpdates: Record<string, string> = {};
+    for (const key of allowedKeys) {
+      const val = rawUpdates[key];
+      if (typeof val === 'string' && val.trim()) {
+        cleanUpdates[key] = val.trim();
+      }
+    }
+
+    if (Object.keys(cleanUpdates).length === 0) {
+      return NextResponse.json(
+        {
+          error: 'NO_CORRECTION_FIELDS',
+          message: 'No valid correction fields (full_name, phone_number, city, pan_number) found for this request.',
+        },
+        { status: 400 }
+      );
+    }
+    correctionUpdates = cleanUpdates;
   }
 
   // 1. Locate active connector instance for this organization
@@ -124,10 +204,19 @@ export async function POST(
     );
   }
 
-  // 2. Locate data source
+  // 2. Locate data source (prioritize primary relational database store)
   let dataSource = await prisma.dataSource.findFirst({
-    where: { organizationId: connector.organizationId },
+    where: {
+      organizationId: connector.organizationId,
+      sourceType: { in: ['DATABASE', 'POSTGRESQL', 'MYSQL'] },
+    },
   });
+
+  if (!dataSource) {
+    dataSource = await prisma.dataSource.findFirst({
+      where: { organizationId: connector.organizationId },
+    });
+  }
 
   if (!dataSource) {
     dataSource = await prisma.dataSource.findFirst();
@@ -137,17 +226,27 @@ export async function POST(
     return NextResponse.json({ error: 'No data source registered' }, { status: 400 });
   }
 
-  // 3. Create Connector Job directly targeted at this citizen
+  // 3. Extract saved PII Data Map (Technique 1) & create Connector Job targeted at this citizen
+  let mappedTables: Array<{ name: string; columns?: string[]; personalDataColumns: string[] }> = [];
+  try {
+    const parsedConfig = JSON.parse(dataSource.config || '{}');
+    if (Array.isArray(parsedConfig.piiTables)) {
+      mappedTables = parsedConfig.piiTables;
+    }
+  } catch {}
+
   const scopeDescriptor = {
     queryTarget: request.requesterEmail,
     requesterName: request.requesterName,
     requestId: request.id,
     referenceNumber: request.referenceNumber,
-    targetId: `CITIZEN-${request.referenceNumber.replace(/[^0-9]/g, '').slice(-4)}`,
-    table: 'customer_accounts',
+    targetId: request.requesterEmail,
+    table: mappedTables[0]?.name || 'customer_accounts',
     idColumn: 'email',
+    ...(mappedTables.length > 0 ? { mappedTables } : {}),
     maskOnly: true,
     readOnly: targetJobType === 'READ_ONLY_SEARCH',
+    ...(correctionUpdates ? { updates: correctionUpdates } : {}),
   };
 
   const job = await prisma.connectorJob.create({
@@ -176,7 +275,13 @@ export async function POST(
   await prisma.requestTask.create({
     data: {
       requestId: request.id,
-      title: `Data Connector: ${targetJobType === 'APPROVAL_GATED_ERASURE' ? 'Database Erasure Execution' : 'Personal Data Discovery Search'}`,
+      title: `Data Connector: ${
+        targetJobType === 'APPROVAL_GATED_ERASURE'
+          ? 'Database Erasure Execution'
+          : targetJobType === 'APPROVAL_GATED_CORRECTION'
+          ? 'Database Record Correction (Sec. 12)'
+          : 'Personal Data Discovery Search'
+      }`,
       description: `Dispatched to node '${connector.name}' targeting ${request.requesterEmail}. Job ID: ${job.id}`,
       assignedTo: session.email,
       status: 'IN_PROGRESS',

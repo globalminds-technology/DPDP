@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 780" width="1400" height="780" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0B3B75"/>
+      <stop offset="100%" stop-color="#1D63DC"/>
+    </linearGradient>
+    <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1D63DC"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16A34A"/>
+    </marker>
+    <filter id="sh" x="-2%" y="-4%" width="104%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="780" fill="#F4F7FB"/>
+
+  <!-- Top Header -->
+  <rect x="0" y="0" width="1400" height="70" fill="#FFFFFF"/>
+  <line x1="0" y1="70" x2="1400" y2="70" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="36" y="43" font-size="23" font-weight="800" fill="#0B3B75">How Private VPC, Subnet, EC2 Server &amp; Database Look Together</text>
+  <rect x="1125" y="17" width="245" height="36" rx="18" fill="#16A34A"/>
+  <text x="1247" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">Simple Visual Guide</text>
+
+  <!-- LEFT: INTERNET / DPDP SAAS CLOUD -->
+  <rect x="30" y="185" width="290" height="350" rx="18" fill="#FFFFFF" stroke="#1D63DC" stroke-width="2.5" filter="url(#sh)"/>
+  <rect x="30" y="185" width="290" height="48" rx="18" fill="url(#hdr)"/>
+  <text x="175" y="215" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">Your DPDP SaaS Cloud</text>
+  <text x="175" y="265" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">(Public Internet / Cloud)</text>
+  <text x="175" y="300" text-anchor="middle" font-size="12.5" fill="#334155">• Citizen Portal (/portal/[slug])</text>
+  <text x="175" y="326" text-anchor="middle" font-size="12.5" fill="#334155">• Org Dashboard (/org/*)</text>
+  <text x="175" y="352" text-anchor="middle" font-size="12.5" fill="#334155">• Job Queue &amp; Audit Ledger</text>
+  <rect x="55" y="390" width="240" height="115" rx="12" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="175" y="418" text-anchor="middle" font-size="13" font-weight="800" fill="#991B1B">No Direct Access Inside!</text>
+  <text x="175" y="442" text-anchor="middle" font-size="12" fill="#7F1D1D">SaaS CANNOT push commands</text>
+  <text x="175" y="462" text-anchor="middle" font-size="12" fill="#7F1D1D">into the customer's VPC or</text>
+  <text x="175" y="482" text-anchor="middle" font-size="12" fill="#7F1D1D">see their DB password.</text>
+
+  <!-- RIGHT OUTER BOX: CUSTOMER PRIVATE VPC -->
+  <rect x="390" y="95" width="980" height="590" rx="22" fill="#FFFFFF" stroke="#0B3B75" stroke-width="3" filter="url(#sh)"/>
+  <rect x="390" y="95" width="980" height="54" rx="22" fill="#0B3B75"/>
+  <text x="422" y="128" font-size="18" font-weight="800" fill="#FFFFFF">Customer Private VPC = Locked Company Building (10.0.0.0/16)</text>
+  <rect x="1125" y="108" width="220" height="28" rx="14" fill="#1E40AF"/>
+  <text x="1235" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#BFDBFE">Zero Inbound Ports Open</text>
+
+  <!-- NAT Gateway / One-way exit -->
+  <rect x="425" y="295" width="120" height="125" rx="14" fill="#ECFDF5" stroke="#16A34A" stroke-width="2"/>
+  <text x="485" y="328" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">NAT</text>
+  <text x="485" y="346" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">Gateway</text>
+  <text x="485" y="376" text-anchor="middle" font-size="11" fill="#047857">One-Way</text>
+  <text x="485" y="394" text-anchor="middle" font-size="11" fill="#047857">Exit Only</text>
+
+  <!-- Arrow EC2 -> NAT -> SaaS -->
+  <line x1="600" y1="358" x2="552" y2="358" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+  <line x1="425" y1="358" x2="328" y2="358" stroke="#16A34A" stroke-width="3" marker-end="url(#arrGreen)"/>
+  <text x="355" y="330" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">Outbound</text>
+  <text x="355" y="346" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">HTTPS (443)</text>
+
+  <!-- SUBNET 1: APP SUBNET (EC2) -->
+  <rect x="590" y="175" width="350" height="405" rx="16" fill="#EFF6FF" stroke="#1D63DC" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="765" y="206" text-anchor="middle" font-size="15" font-weight="800" fill="#1E3A8A">Subnet 1: App Room (10.0.1.0/24)</text>
+
+  <!-- EC2 SERVER BOX -->
+  <rect x="618" y="228" width="294" height="325" rx="14" fill="#FFFFFF" stroke="#1D63DC" stroke-width="2.5" filter="url(#sh)"/>
+  <rect x="618" y="228" width="294" height="44" rx="14" fill="#1D63DC"/>
+  <text x="765" y="256" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">EC2 = Cloud Computer</text>
+
+  <text x="640" y="300" font-size="13" font-weight="800" fill="#0F172A">What runs inside EC2?</text>
+  <text x="640" y="326" font-size="12" fill="#334155">1. DPDP Data Connector</text>
+  <text x="654" y="345" font-size="11.5" fill="#64748B">(Node.js / Docker process)</text>
+  <text x="640" y="375" font-size="12" fill="#334155">2. Private .env file:</text>
+  <rect x="640" y="388" width="250" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="652" y="408" font-size="11" font-family="Consolas, monospace" fill="#0F172A">SAAS_BASE_URL=https://...</text>
+  <text x="652" y="427" font-size="11" font-family="Consolas, monospace" fill="#0F172A">MACHINE_TOKEN=dpdp-node-...</text>
+  <text x="652" y="446" font-size="11" font-family="Consolas, monospace" fill="#1D4ED8">TARGET_POSTGRES_URL=10.0.2.5</text>
+
+  <rect x="640" y="476" width="250" height="58" rx="8" fill="#ECFDF5"/>
+  <text x="765" y="500" text-anchor="middle" font-size="12" font-weight="800" fill="#065F46">Role: The Worker</text>
+  <text x="765" y="520" text-anchor="middle" font-size="11.5" fill="#047857">Polls SaaS → Runs SQL on DB</text>
+
+  <!-- Arrow EC2 -> DB -->
+  <line x1="912" y1="390" x2="982" y2="390" stroke="#1D63DC" stroke-width="3" marker-end="url(#arrBlue)"/>
+  <text x="950" y="372" text-anchor="middle" font-size="11" font-weight="800" fill="#1E3A8A">Private</text>
+  <text x="950" y="410" text-anchor="middle" font-size="11" font-weight="800" fill="#1E3A8A">Port 5432</text>
+
+  <!-- SUBNET 2: DB SUBNET -->
+  <rect x="990" y="175" width="348" height="405" rx="16" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="1164" y="206" text-anchor="middle" font-size="15" font-weight="800" fill="#4C1D95">Subnet 2: DB Room (10.0.2.0/24)</text>
+
+  <!-- DATABASE BOX -->
+  <rect x="1018" y="228" width="292" height="325" rx="14" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5" filter="url(#sh)"/>
+  <rect x="1018" y="228" width="292" height="44" rx="14" fill="#7C3AED"/>
+  <text x="1164" y="256" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">Database = Filing Cabinet</text>
+
+  <text x="1040" y="300" font-size="13" font-weight="800" fill="#0F172A">PostgreSQL / MySQL (RDS)</text>
+  <text x="1040" y="326" font-size="12" fill="#334155">• Private IP only (e.g. 10.0.2.5)</text>
+  <text x="1040" y="350" font-size="12" fill="#334155">• Public Internet Access: OFF</text>
+  <text x="1040" y="374" font-size="12" fill="#334155">• Accepts connections ONLY</text>
+  <text x="1050" y="394" font-size="12" fill="#334155">from EC2 Security Group</text>
+
+  <rect x="1040" y="414" width="248" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="1164" y="437" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Table: customer_accounts</text>
+  <text x="1164" y="456" text-anchor="middle" font-size="11" fill="#64748B">Name, Email, Phone, PAN, Aadhaar</text>
+
+  <rect x="1040" y="476" width="248" height="58" rx="8" fill="#F5F3FF"/>
+  <text x="1164" y="500" text-anchor="middle" font-size="12" font-weight="800" fill="#4C1D95">Role: The Storage</text>
+  <text x="1164" y="520" text-anchor="middle" font-size="11.5" fill="#6D28D9">Never exposed to the internet</text>
+
+  <!-- Bottom note inside VPC -->
+  <rect x="425" y="605" width="913" height="56" rx="12" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="881" y="630" text-anchor="middle" font-size="13" font-weight="800" fill="#1E3A8A">Summary: VPC = Locked Building • Subnets = Separate Rooms • EC2 = Computer Running Connector • DB = Locked Data Cabinet</text>
+  <text x="881" y="649" text-anchor="middle" font-size="12" fill="#1E40AF">Because EC2 and DB sit inside the same VPC, EC2 reaches DB privately and only sends results outbound to your DPDP SaaS.</text>
+
+  <!-- Bottom Footer -->
+  <rect x="30" y="706" width="1340" height="48" rx="12" fill="url(#hdr)"/>
+  <text x="700" y="736" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">Zero-Trust Guarantee: Hackers and even the SaaS platform cannot reach inside the customer's VPC or touch their DB credentials.</text>
+</svg>
