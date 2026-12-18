@@ -121,10 +121,10 @@ export default function OrgDashboardPage() {
           </button>
           <Link
             href="/org/requests"
-            className="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm flex items-center gap-2 transition-colors cursor-pointer"
+            className="bg-[#0b192c] hover:bg-[#132947] text-white font-semibold px-4 py-2 rounded-xl text-xs shadow-sm flex items-center gap-2 transition-colors cursor-pointer"
           >
             <span>Review Requests</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 text-emerald-400" />
           </Link>
         </div>
       </div>
@@ -139,8 +139,8 @@ export default function OrgDashboardPage() {
               onMouseEnter={() => setActiveCardIndex(idx)}
               className={`p-5 rounded-2xl transition-all duration-300 cursor-pointer flex flex-col justify-between h-[135px] relative overflow-hidden select-none ${
                 isSelected
-                  ? 'bg-gradient-to-br from-[#0c1322] via-[#0f1d38] to-[#1e3a8a] text-white shadow-xl scale-[1.02] ring-2 ring-blue-500/30'
-                  : 'bg-white border border-slate-200/80 text-slate-900 shadow-xs hover:border-blue-200 hover:shadow-md'
+                  ? 'bg-gradient-to-br from-[#0b192c] via-[#112540] to-[#065f46] text-white shadow-xl scale-[1.02] ring-2 ring-emerald-500/30'
+                  : 'bg-white border border-slate-200/80 text-slate-900 shadow-xs hover:border-emerald-200 hover:shadow-md'
               }`}
             >
               <div>
@@ -162,7 +162,7 @@ export default function OrgDashboardPage() {
 
               <div
                 className={`text-xs transition-colors duration-200 flex items-center gap-1.5 ${
-                  isSelected ? 'text-blue-200 font-medium' : 'text-slate-400'
+                  isSelected ? 'text-emerald-200 font-medium' : 'text-slate-400'
                 }`}
               >
                 {card.badge === 'dot' && (
@@ -185,7 +185,7 @@ export default function OrgDashboardPage() {
         <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="font-bold text-sm text-slate-900">DPDP Compliance Operational Pipeline</h3>
-            <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100/60">
+            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/70">
               Automated Gates Active
             </span>
           </div>

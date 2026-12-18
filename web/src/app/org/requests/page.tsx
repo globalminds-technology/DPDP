@@ -768,9 +768,9 @@ export default function RequestsManagementPage() {
                         <button
                           onClick={() => handleDispatchConnector('READ_ONLY_SEARCH')}
                           disabled={isDispatchingJob}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-xs transition disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0b192c] hover:bg-[#132947] text-white text-xs font-semibold shadow-xs transition disabled:opacity-50 cursor-pointer"
                         >
-                          <Search className="w-3.5 h-3.5" />
+                          <Search className="w-3.5 h-3.5 text-emerald-400" />
                           <span>{isDispatchingJob ? 'Dispatching...' : 'Scan Database Records'}</span>
                         </button>
 
