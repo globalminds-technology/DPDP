@@ -97,7 +97,7 @@ export default function NoticesAndConsentPage() {
           </button>
           <button
             onClick={() => setShowModal(true)}
-            className="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm flex items-center gap-2 transition-colors cursor-pointer"
+            className="bg-[#0b192c] hover:bg-[#132947] text-white font-semibold px-4 py-2 rounded-xl text-xs shadow-sm flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Draft New Notice</span>

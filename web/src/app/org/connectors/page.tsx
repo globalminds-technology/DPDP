@@ -144,9 +144,9 @@ export default function IntegrationsPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowEnrollForm((v) => !v)}
-            className="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-3.5 py-2 rounded-xl text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="bg-[#0b192c] hover:bg-[#132947] text-white font-semibold px-3.5 py-2 rounded-xl text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Key className="w-3.5 h-3.5" />
+            <Key className="w-3.5 h-3.5 text-emerald-400" />
             <span>Enroll New Connector</span>
           </button>
           <button
@@ -306,7 +306,7 @@ export default function IntegrationsPage() {
                     <button
                       disabled={triggering}
                       onClick={() => handleTriggerTestJob(c.id, 'READ_ONLY_SEARCH')}
-                      className="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                     >
                       <Play className="w-3.5 h-3.5" />
                       <span>Dispatch Read-Only Search Job</span>
@@ -315,9 +315,9 @@ export default function IntegrationsPage() {
                     <button
                       disabled={triggering}
                       onClick={() => handleTriggerTestJob(c.id, 'DISCOVERY')}
-                      className="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                      className="py-2 px-3 rounded-xl bg-[#0b192c] hover:bg-[#132947] text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                     >
-                      <Terminal className="w-3.5 h-3.5" />
+                      <Terminal className="w-3.5 h-3.5 text-emerald-400" />
                       <span>Run Schema Discovery</span>
                     </button>
                   </div>

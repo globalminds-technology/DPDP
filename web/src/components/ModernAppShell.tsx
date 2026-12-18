@@ -110,32 +110,54 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
   const currentOrg = organizations.find((o) => o.id === session?.organizationId);
   const portalUrl = currentOrg?.slug ? `/portal/${currentOrg.slug}` : '/portal';
 
+  // Map current route to clean 4-pillar breadcrumb & page title for better UX
+  const routeMeta: Record<string, { pillar: string; title: string }> = {
+    '/org/dashboard': { pillar: '1. Overview', title: 'Executive Overview' },
+    '/org/notices': { pillar: '2. Consent & Notices', title: 'Notices & Consents' },
+    '/org/inventory': { pillar: '2. Consent & Notices', title: 'Data Inventory & Purposes' },
+    '/org/consent-banner': { pillar: '2. Consent & Notices', title: 'Web Consent Banner SDK' },
+    '/org/retention': { pillar: '2. Consent & Notices', title: 'Retention & Controlled Deletion' },
+    '/org/requests': { pillar: '3. Privacy Ops & Rights', title: 'Rights & Grievances' },
+    '/org/incidents': { pillar: '3. Privacy Ops & Rights', title: 'Breach Management' },
+    '/org/children-data': { pillar: '3. Privacy Ops & Rights', title: "Children's Data (Sec. 9)" },
+    '/org/vendors': { pillar: '3. Privacy Ops & Rights', title: 'Vendor Risk (Sec. 8)' },
+    '/org/dpia': { pillar: '3. Privacy Ops & Rights', title: 'DPIA Assessments (Sec. 10)' },
+    '/org/connectors': { pillar: '4. Infrastructure & Governance', title: 'In-VPC Data Connectors' },
+    '/org/reports': { pillar: '4. Infrastructure & Governance', title: 'Compliance & SLA Reports' },
+    '/org/notifications': { pillar: '4. Infrastructure & Governance', title: 'Citizen Notifications' },
+    '/org/audit': { pillar: '4. Infrastructure & Governance', title: 'Immutable Audit Ledger' },
+    '/org/settings': { pillar: '4. Infrastructure & Governance', title: 'Settings & Team' },
+    '/platform': { pillar: '4. Infrastructure & Governance', title: 'SaaS Tenants Hub' },
+  };
+  const currentMeta = routeMeta[pathname] || { pillar: 'Workspace', title: 'DPDP Compliance' };
+
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
-      {/* 1. Left Sidebar */}
-      <aside className="w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between shrink-0 select-none h-screen sticky top-0 z-30">
+    <div className="min-h-screen bg-[#f4f7f9] text-slate-900 flex font-sans antialiased selection:bg-emerald-100 selection:text-emerald-950">
+      {/* 1. Deep Executive Navy Sidebar */}
+      <aside className="w-68 bg-[#0b192c] text-slate-200 border-r border-[#162c4a] flex flex-col justify-between shrink-0 select-none h-screen sticky top-0 z-30 shadow-xl">
         <div className="p-4 space-y-5 overflow-y-auto">
           {/* Organization Workspace Switcher Header */}
-          <div className="relative pb-3 border-b border-slate-100">
+          <div className="relative pb-3.5 border-b border-[#193050]">
             <button
               onClick={() => setShowOrgDropdown(!showOrgDropdown)}
-              className="w-full flex items-center justify-between p-1 rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer text-left"
+              className="w-full flex items-center justify-between p-2 rounded-xl bg-[#112540]/70 hover:bg-[#152d4d] border border-[#1e3a5f]/70 transition-colors group cursor-pointer text-left"
               title="Click to switch active organization"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
                   {orgName.charAt(0).toUpperCase()}
                 </div>
                 <div className="truncate min-w-0">
-                  <div className="text-xs font-bold text-slate-900 leading-tight truncate">
+                  <div className="text-xs font-bold text-white leading-tight truncate">
                     {orgName}
                   </div>
-                  <div className="text-[10px] text-slate-400 font-medium flex items-center gap-1">
+                  <div className="text-[10px] text-emerald-300/90 font-medium flex items-center gap-1 mt-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     <span>Active Workspace</span>
                   </div>
                 </div>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-transform shrink-0" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-transform shrink-0" />
             </button>
 
             {/* Dropdown Menu */}
@@ -197,12 +219,12 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
             )}
           </div>
 
-          {/* Navigation Groups */}
+          {/* 4-Pillar Navigation Groups */}
           <nav className="space-y-5">
-            {/* Group 1: OVERVIEW */}
+            {/* Pillar 1: OVERVIEW */}
             <div>
-              <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase px-3.5 mb-1.5 select-none pointer-events-none">
-                OVERVIEW
+              <div className="text-[10px] font-bold text-slate-400/80 tracking-widest uppercase px-3 mb-1.5 select-none pointer-events-none">
+                1. OVERVIEW
               </div>
               <div className="space-y-0.5">
                 <NavItem
@@ -214,102 +236,107 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
               </div>
             </div>
 
-            {/* Group 2: CONSENT OPS */}
+            {/* Pillar 2: CONSENT & NOTICES */}
             <div>
-              <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase px-3.5 mb-1.5 select-none pointer-events-none">
-                CONSENT OPS
+              <div className="text-[10px] font-bold text-slate-400/80 tracking-widest uppercase px-3 mb-1.5 select-none pointer-events-none">
+                2. CONSENT &amp; NOTICES
               </div>
               <div className="space-y-0.5">
                 <NavItem
                   href="/org/notices"
                   active={pathname === '/org/notices'}
                   icon={ShieldCheck}
-                  label="Notices & consents"
-                  badge={<span className="bg-blue-50 text-blue-600 font-semibold text-[11px] px-2 py-0.5 rounded-full">Live</span>}
+                  label="Notices & Consents"
+                  badge={<span className="bg-emerald-500/15 text-emerald-300 font-semibold text-[10px] px-2 py-0.5 rounded-full border border-emerald-500/30">Live</span>}
                 />
                 <NavItem
                   href="/org/inventory"
                   active={pathname === '/org/inventory'}
                   icon={FileText}
-                  label="Purposes"
+                  label="Inventory & Purposes"
                 />
                 <NavItem
                   href="/org/consent-banner"
                   active={pathname === '/org/consent-banner'}
                   icon={Code2}
                   label="Web Consent Banner"
-                  badge={<span className="bg-emerald-50 text-emerald-600 font-semibold text-[10px] px-2 py-0.5 rounded-full border border-emerald-100">SDK</span>}
+                  badge={<span className="bg-teal-500/15 text-teal-300 font-semibold text-[10px] px-2 py-0.5 rounded-full border border-teal-500/30">SDK</span>}
+                />
+                <NavItem
+                  href="/org/retention"
+                  active={pathname === '/org/retention'}
+                  icon={Bell}
+                  label="Retention Policies"
                 />
               </div>
             </div>
 
-            {/* Group 3: PRIVACY OPS */}
+            {/* Pillar 3: PRIVACY OPS & RIGHTS */}
             <div>
-              <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase px-3.5 mb-1.5 select-none pointer-events-none">
-                PRIVACY OPS
+              <div className="text-[10px] font-bold text-slate-400/80 tracking-widest uppercase px-3 mb-1.5 select-none pointer-events-none">
+                3. PRIVACY OPS &amp; RIGHTS
               </div>
               <div className="space-y-0.5">
                 <NavItem
                   href="/org/requests"
                   active={pathname === '/org/requests'}
                   icon={Users}
-                  label="Rights & grievances"
-                  badge={<span className="text-slate-400 text-xs font-medium group-hover:text-blue-600">12</span>}
+                  label="Rights & Grievances"
+                  badge={<span className="bg-slate-800 text-slate-300 font-semibold text-[10px] px-1.5 py-0.5 rounded-full">Sec. 12</span>}
                 />
                 <NavItem
                   href="/org/incidents"
                   active={pathname === '/org/incidents'}
                   icon={AlertTriangle}
-                  label="Breach management"
+                  label="Breach Management"
                 />
                 <NavItem
                   href="/org/children-data"
                   active={pathname === '/org/children-data'}
                   icon={Baby}
-                  label="Children's data"
-                  badge={<span className="bg-amber-50 text-amber-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-amber-200">Sec. 9</span>}
+                  label="Children's Data"
+                  badge={<span className="bg-amber-500/15 text-amber-300 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-amber-500/30">Sec. 9</span>}
                 />
                 <NavItem
                   href="/org/vendors"
                   active={pathname === '/org/vendors'}
                   icon={Building}
-                  label="Vendor risk"
-                  badge={<span className="bg-blue-50 text-blue-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-blue-200">Sec. 8</span>}
+                  label="Vendor Risk"
+                  badge={<span className="bg-sky-500/15 text-sky-300 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-sky-500/30">Sec. 8</span>}
                 />
                 <NavItem
                   href="/org/dpia"
                   active={pathname === '/org/dpia'}
                   icon={FileCheck2}
-                  label="DPIA assessments"
-                  badge={<span className="bg-purple-50 text-purple-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-purple-200">Sec. 10</span>}
-                />
-                <NavItem
-                  href="/org/reports"
-                  active={pathname === '/org/reports'}
-                  icon={Activity}
-                  label="Compliance"
+                  label="DPIA Assessments"
+                  badge={<span className="bg-indigo-500/15 text-indigo-300 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-indigo-500/30">Sec. 10</span>}
                 />
               </div>
             </div>
 
-            {/* Group 4: PLATFORM */}
+            {/* Pillar 4: INFRASTRUCTURE & GOVERNANCE */}
             <div>
-              <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase px-3.5 mb-1.5 select-none pointer-events-none">
-                PLATFORM
+              <div className="text-[10px] font-bold text-slate-400/80 tracking-widest uppercase px-3 mb-1.5 select-none pointer-events-none">
+                4. INFRASTRUCTURE &amp; GOVERNANCE
               </div>
               <div className="space-y-0.5">
                 <NavItem
                   href="/org/connectors"
                   active={pathname === '/org/connectors'}
                   icon={Layers}
-                  label="Integrations"
+                  label="Data Connectors"
+                />
+                <NavItem
+                  href="/org/reports"
+                  active={pathname === '/org/reports'}
+                  icon={Activity}
+                  label="Compliance Reports"
                 />
                 <NavItem
                   href="/org/notifications"
                   active={pathname === '/org/notifications'}
                   icon={Mail}
                   label="Notifications"
-                  badge={<span className="bg-emerald-50 text-emerald-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-emerald-200">Sec. 12</span>}
                 />
                 <NavItem
                   href="/org/audit"
@@ -329,7 +356,7 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
                     active={pathname === '/platform'}
                     icon={Building}
                     label="SaaS Tenants Hub"
-                    badge={<span className="bg-purple-50 text-purple-700 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-purple-200">Super Admin</span>}
+                    badge={<span className="bg-emerald-500/20 text-emerald-300 font-semibold text-[10px] px-1.5 py-0.5 rounded-full border border-emerald-500/30">Admin</span>}
                   />
                 )}
               </div>
@@ -337,17 +364,17 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
           </nav>
         </div>
 
-        {/* User Profile Card (Strictly Locked to Authenticated User; Sign Out to Switch Account) */}
-        <div className="p-3.5 border-t border-slate-100 bg-white flex items-center justify-between">
+        {/* User Profile Card */}
+        <div className="p-3.5 border-t border-[#193050] bg-[#081322] flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-[#0c162d] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+            <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0">
               {getInitials(displayName)}
             </div>
             <div className="truncate">
-              <div className="text-xs font-bold text-slate-900 truncate">
+              <div className="text-xs font-bold text-white truncate">
                 {displayName}
               </div>
-              <div className="text-[10px] text-slate-500 truncate">
+              <div className="text-[10px] text-slate-400 truncate">
                 {displayRole}
               </div>
             </div>
@@ -356,7 +383,7 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
           <button
             onClick={handleLogout}
             title="Sign out of platform"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -365,25 +392,34 @@ export default function ModernAppShell({ children }: { children: React.ReactNode
 
       {/* 2. Main Content Area */}
       <div className="flex-1 flex flex-col min-h-screen overflow-y-auto">
-        {/* Top utility sub-bar: Citizen Portal + Live badge on the top right */}
-        <div className="h-12 px-8 flex items-center justify-end gap-3 border-b border-slate-200/50 bg-white/50 backdrop-blur-xs">
-          <Link
-            href={portalUrl}
-            target="_blank"
-            className="text-xs text-slate-500 hover:text-blue-600 flex items-center gap-1.5 font-medium transition-colors"
-          >
-            <span>Citizen Portal</span>
-            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-          </Link>
-
-          {/* Live badge set near Citizen Portal */}
-          <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-0.5 rounded-full text-xs font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Live</span>
+        {/* Top utility & breadcrumb bar */}
+        <header className="h-14 px-8 flex items-center justify-between gap-4 border-b border-slate-200/80 bg-white/90 backdrop-blur-sm sticky top-0 z-20">
+          <div className="flex items-center gap-2 text-xs min-w-0">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0b192c] text-emerald-300 font-semibold tracking-wide shrink-0">
+              {currentMeta.pillar}
+            </span>
+            <span className="text-slate-300">/</span>
+            <span className="font-bold text-slate-800 truncate">{currentMeta.title}</span>
           </div>
-        </div>
 
-        <main className="flex-1 p-8 max-w-7xl w-full">
+          <div className="flex items-center gap-3 shrink-0">
+            <Link
+              href={portalUrl}
+              target="_blank"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-200 text-xs text-slate-700 hover:text-emerald-700 flex items-center gap-1.5 font-semibold transition-colors shadow-2xs"
+            >
+              <span>Citizen Portal</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+
+            <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2.5 py-1 rounded-full text-xs font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Live</span>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>
@@ -407,19 +443,19 @@ function NavItem({
   return (
     <Link
       href={href}
-      className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all duration-150 group cursor-pointer ${
+      className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 group cursor-pointer ${
         active
-          ? 'bg-blue-50 text-blue-600 font-semibold shadow-2xs border border-blue-100/60'
-          : 'text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:font-medium'
+          ? 'bg-emerald-500/15 text-white font-semibold border border-emerald-400/30 shadow-xs'
+          : 'text-slate-300 hover:bg-[#132947] hover:text-white'
       }`}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 min-w-0">
         <Icon
-          className={`w-4 h-4 transition-colors ${
-            active ? 'text-blue-600' : 'text-slate-400 group-hover:text-blue-600'
+          className={`w-4 h-4 shrink-0 transition-colors ${
+            active ? 'text-emerald-400' : 'text-slate-400 group-hover:text-emerald-300'
           }`}
         />
-        <span>{label}</span>
+        <span className="truncate">{label}</span>
       </div>
       {badge}
     </Link>
